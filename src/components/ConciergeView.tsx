@@ -240,7 +240,7 @@ export const ConciergeView: React.FC<ConciergeViewProps> = ({
   };
 
   return (
-    <div className="flex flex-col h-[calc(100vh-148px)] sm:h-[650px]">
+    <div className="flex flex-col h-full min-h-0">
       {/* Transparency Header */}
       <div className="border border-neutral-200 bg-[#FAFAFA] p-3.5 flex items-center justify-between gap-3 shrink-0">
         <div className="flex items-start gap-2.5">
@@ -289,7 +289,7 @@ export const ConciergeView: React.FC<ConciergeViewProps> = ({
       </div>
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto space-y-3 pr-1 py-2">
+      <div className="flex-1 min-h-0 overflow-y-auto space-y-3 pr-1 py-2">
         {messages.map((msg) => {
           const isGuest = msg.sender === 'guest';
           const ticketId = confirmedCards[msg.id];

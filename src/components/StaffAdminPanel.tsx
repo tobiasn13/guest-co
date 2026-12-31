@@ -56,7 +56,7 @@ export const StaffAdminPanel: React.FC<StaffAdminPanelProps> = ({
     deptFilter === 'All' ? orders : orders.filter((o) => o.department === deptFilter);
 
   return (
-    <aside className="w-full lg:w-[400px] shrink-0 border-l border-neutral-200 bg-[#FAFAFA] flex flex-col h-screen sticky top-0 z-40">
+    <aside className="w-full lg:w-[400px] shrink-0 border-l border-neutral-200 bg-[#FAFAFA] flex flex-col h-full z-40">
       {/* Header */}
       <div className="p-5 bg-white border-b border-neutral-200 flex items-center justify-between">
         <div>

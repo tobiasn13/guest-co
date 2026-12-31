@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Home,
   MessageSquare,
@@ -77,8 +77,10 @@ export function App() {
     setTimeout(() => setToast(null), 3200);
   };
 
+  const scrollRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
-    window.scrollTo({ top: 0 });
+    scrollRef.current?.scrollTo({ top: 0 });
   }, [activeTab, selectedCategory]);
 
   const requireVerified = (action: () => void) => {
@@ -305,7 +307,7 @@ export function App() {
   ];
 
   return (
-    <div className="min-h-screen bg-white text-[#0A0A0A] flex justify-center">
+    <div className="h-[100dvh] overflow-hidden bg-white text-[#0A0A0A] flex justify-center">
       {/* Desktop Left QR & Stay Info Panel */}
       <QrPanel
         lang={lang}
@@ -316,10 +318,10 @@ export function App() {
       />
 
       {/* Centered Mobile Guest App Viewport (360-430px) */}
-      <main className="flex-1 flex justify-center bg-white lg:bg-[#F7F7F7] min-h-screen">
-        <div className="w-full max-w-[430px] bg-white lg:border-x lg:border-neutral-200 flex flex-col min-h-screen relative">
+      <main className="flex-1 flex justify-center bg-white lg:bg-[#F7F7F7] h-full overflow-hidden">
+        <div className="w-full max-w-[430px] bg-white lg:border-x lg:border-neutral-200 flex flex-col h-full overflow-hidden relative">
           {/* Top Bar */}
-          <header className="sticky top-0 z-20 bg-white/95 backdrop-blur-sm border-b border-neutral-200 px-5 py-3.5 flex items-center justify-between">
+          <header className="shrink-0 z-20 bg-white/95 backdrop-blur-sm border-b border-neutral-200 px-5 py-3.5 flex items-center justify-between">
             <button
               onClick={() => {
                 setActiveTab('home');
@@ -371,7 +373,14 @@ export function App() {
           )}
 
           {/* View Body */}
-          <div className="flex-1 px-5 pt-5 pb-20">
+          <div
+            ref={scrollRef}
+            className={
+              activeTab === 'concierge'
+                ? 'flex-1 min-h-0 px-5 py-4 flex flex-col overflow-hidden'
+                : 'flex-1 min-h-0 px-5 pt-5 pb-20 overflow-y-auto overscroll-contain'
+            }
+          >
             {activeTab === 'home' && (
               <HomeView
                 lang={lang}
@@ -458,7 +467,7 @@ export function App() {
           </div>
 
           {/* Sticky Bottom Navigation (5 Tabs) */}
-          <nav className="sticky bottom-0 z-20 bg-white border-t border-neutral-200 grid grid-cols-5">
+          <nav className="shrink-0 z-20 bg-white border-t border-neutral-200 grid grid-cols-5">
             {navItems.map((nav) => {
               const isActive = activeTab === nav.id;
               return (

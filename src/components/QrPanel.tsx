@@ -19,7 +19,7 @@ export const QrPanel: React.FC<QrPanelProps> = ({
   activeTicketCount,
 }) => {
   return (
-    <aside className="hidden lg:flex flex-col justify-between w-[340px] shrink-0 border-r border-neutral-200 bg-[#FAFAFA] p-8 min-h-screen">
+    <aside className="hidden lg:flex flex-col justify-between w-[340px] shrink-0 border-r border-neutral-200 bg-[#FAFAFA] p-8 h-full overflow-y-auto">
       <div className="space-y-8">
         {/* Brand */}
         <div>
