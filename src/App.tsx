@@ -1,0 +1,540 @@
+'use client';
+
+import React, { useState } from 'react';
+import {
+  Home,
+  MessageSquare,
+  LayoutGrid,
+  ClipboardList,
+  Info,
+  SlidersHorizontal,
+  CheckCircle2,
+} from 'lucide-react';
+import type {
+  CategoryId,
+  ChatMessage,
+  Language,
+  MainTab,
+  OrderTicket,
+  ServiceItem,
+  SpaBooking,
+  StaySession,
+} from './types';
+import {
+  INITIAL_BOOKINGS,
+  INITIAL_ORDERS,
+  INITIAL_SERVICE_ITEMS,
+  PROPERTY_INFO,
+} from './data/propertyData';
+import { nowTime, t } from './utils/format';
+import { QrPanel } from './components/QrPanel';
+import { VerificationModal } from './components/VerificationModal';
+import { HomeView } from './components/HomeView';
+import { ConciergeView } from './components/ConciergeView';
+import { ServicesView } from './components/ServicesView';
+import { OrdersView } from './components/OrdersView';
+import { InfoView } from './components/InfoView';
+import { StaffAdminPanel } from './components/StaffAdminPanel';
+
+export function App() {
+  const [lang, setLang] = useState<Language>('id');
+  const [activeTab, setActiveTab] = useState<MainTab>('home');
+  const [selectedCategory, setSelectedCategory] = useState<CategoryId | null>(null);
+
+  const [session, setSession] = useState<StaySession>({
+    verified: false,
+    guestName: '',
+    room: '',
+    stayCode: '',
+  });
+  const [verifyModalOpen, setVerifyModalOpen] = useState(false);
+  const [pendingAction, setPendingAction] = useState<(() => void) | null>(null);
+
+  const [items, setItems] = useState<ServiceItem[]>(INITIAL_SERVICE_ITEMS);
+  const [breakfastHours, setBreakfastHours] = useState(PROPERTY_INFO.defaultBreakfastHours);
+  const [orders, setOrders] = useState<OrderTicket[]>(INITIAL_ORDERS);
+  const [bookings, setBookings] = useState<SpaBooking[]>(INITIAL_BOOKINGS);
+  const [ticketSeq, setTicketSeq] = useState(1042);
+  const [bookingSeq, setBookingSeq] = useState(201);
+
+  const [showStaffPanel, setShowStaffPanel] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+
+  // Concierge state
+  const [staffJoined, setStaffJoined] = useState(false);
+  const [conciergePrompt, setConciergePrompt] = useState<string | undefined>(undefined);
+  const [messages, setMessages] = useState<ChatMessage[]>([
+    {
+      id: 'welcome-1',
+      sender: 'ai',
+      text: 'Halo, saya asisten digital Guest&Co. Saya dapat menjawab informasi hotel atau menyiapkan permintaan layanan kamar Anda.',
+      time: '09:00',
+    },
+  ]);
+
+  const showToast = (msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 3200);
+  };
+
+  const requireVerified = (action: () => void) => {
+    if (session.verified) {
+      action();
+    } else {
+      setPendingAction(() => action);
+      setVerifyModalOpen(true);
+    }
+  };
+
+  const handleVerified = (guestName: string, room: string, stayCode: string) => {
+    setSession({ verified: true, guestName, room, stayCode });
+    setVerifyModalOpen(false);
+    showToast(
+      lang === 'id'
+        ? `Terverifikasi: Kamar ${room}`
+        : `Verified: Room ${room}`
+    );
+    if (pendingAction) {
+      const fn = pendingAction;
+      setPendingAction(null);
+      fn();
+    }
+  };
+
+  const createTicket = (
+    department: ServiceItem['department'],
+    categoryLabel: string,
+    lines: OrderTicket['items'],
+    note?: string,
+    totals?: { subtotal: number; serviceCharge: number; tax: number; total: number }
+  ): string => {
+    const id = `GK-${ticketSeq}`;
+    setTicketSeq((s) => s + 1);
+    const time = nowTime();
+    const room = session.room || PROPERTY_INFO.validStay.room;
+    const guestName = session.guestName || PROPERTY_INFO.validStay.guestName;
+
+    const newTicket: OrderTicket = {
+      id,
+      room,
+      guestName,
+      categoryLabel,
+      department,
+      items: lines,
+      subtotal: totals?.subtotal ?? 0,
+      serviceCharge: totals?.serviceCharge ?? 0,
+      tax: totals?.tax ?? 0,
+      total: totals?.total ?? 0,
+      note,
+      status: 'Baru',
+      createdAt: time,
+      updatedAt: time,
+      isPaid: false,
+      events: [{ status: 'Baru', actor: `Tamu (Kamar ${room})`, time }],
+    };
+
+    setOrders((prev) => [newTicket, ...prev]);
+    showToast(
+      lang === 'id' ? `Tiket ${id} dikirim ke ${department}` : `Ticket ${id} sent to ${department}`
+    );
+    return id;
+  };
+
+  const handleSubmitRequest = (item: ServiceItem, qty: number, note: string) => {
+    requireVerified(() => {
+      createTicket(
+        item.department,
+        item.categoryId,
+        [{ itemId: item.id, title: t(item.title, lang), qty, price: item.price, note }],
+        note
+      );
+      setActiveTab('orders');
+    });
+  };
+
+  const handleSubmitDiningCart = (
+    lines: { item: ServiceItem; qty: number; note: string }[],
+    note: string
+  ) => {
+    requireVerified(() => {
+      const subtotal = lines.reduce((sum, l) => sum + (l.item.price ?? 0) * l.qty, 0);
+      const serviceCharge = Math.round(subtotal * 0.1);
+      const tax = Math.round((subtotal + serviceCharge) * 0.11);
+      const total = subtotal + serviceCharge + tax;
+
+      createTicket(
+        'Dining',
+        'dining',
+        lines.map((l) => ({
+          itemId: l.item.id,
+          title: t(l.item.title, lang),
+          qty: l.qty,
+          price: l.item.price,
+        })),
+        note,
+        { subtotal, serviceCharge, tax, total }
+      );
+      setActiveTab('orders');
+    });
+  };
+
+  const handleSubmitSpaBooking = (
+    treatmentName: string,
+    date: string,
+    slot: string,
+    participants: number,
+    notes: string
+  ) => {
+    requireVerified(() => {
+      const id = `BK-${bookingSeq}`;
+      setBookingSeq((s) => s + 1);
+      const room = session.room || PROPERTY_INFO.validStay.room;
+      const guestName = session.guestName || PROPERTY_INFO.validStay.guestName;
+
+      const newBooking: SpaBooking = {
+        id,
+        treatmentName,
+        date,
+        slot,
+        participants,
+        pricePerReservation: 350000,
+        notes,
+        status: 'Menunggu hotel',
+        room,
+        guestName,
+        createdAt: nowTime(),
+      };
+      setBookings((prev) => [newBooking, ...prev]);
+      showToast(
+        lang === 'id'
+          ? `Reservasi ${id} menunggu konfirmasi hotel`
+          : `Booking ${id} awaiting hotel confirmation`
+      );
+      setActiveTab('orders');
+    });
+  };
+
+  const handleQuickConciergeTicket = (item: ServiceItem, qty: number): string | null => {
+    if (!session.verified) {
+      setVerifyModalOpen(true);
+      return null;
+    }
+    return createTicket(item.department, item.categoryId, [
+      { itemId: item.id, title: t(item.title, lang), qty, price: item.price },
+    ]);
+  };
+
+  const handleAdvanceOrder = (
+    ticketId: string,
+    nextStatus: 'Diterima' | 'Diproses' | 'Selesai'
+  ) => {
+    const time = nowTime();
+    setOrders((prev) =>
+      prev.map((o) =>
+        o.id === ticketId
+          ? {
+              ...o,
+              status: nextStatus,
+              updatedAt: time,
+              events: [...o.events, { status: nextStatus, actor: 'Staf', time }],
+            }
+          : o
+      )
+    );
+  };
+
+  const handleRejectOrder = (ticketId: string, reason: string) => {
+    const time = nowTime();
+    setOrders((prev) =>
+      prev.map((o) =>
+        o.id === ticketId
+          ? {
+              ...o,
+              status: 'Ditolak',
+              rejectionReason: reason,
+              updatedAt: time,
+              events: [...o.events, { status: 'Ditolak', actor: 'Staf', time }],
+            }
+          : o
+      )
+    );
+  };
+
+  const handleCancelOrder = (ticketId: string) => {
+    const time = nowTime();
+    setOrders((prev) =>
+      prev.map((o) =>
+        o.id === ticketId && o.status === 'Baru'
+          ? {
+              ...o,
+              status: 'Dibatalkan',
+              updatedAt: time,
+              events: [...o.events, { status: 'Dibatalkan', actor: 'Tamu', time }],
+            }
+          : o
+      )
+    );
+  };
+
+  const activeTicketCount = orders.filter(
+    (o) => o.status === 'Baru' || o.status === 'Diterima' || o.status === 'Diproses'
+  ).length;
+
+  const navItems: { id: MainTab; label: { id: string; en: string }; icon: React.ReactNode }[] = [
+    { id: 'home', label: { id: 'Home', en: 'Home' }, icon: <Home className="w-[18px] h-[18px]" /> },
+    {
+      id: 'concierge',
+      label: { id: 'Concierge', en: 'Concierge' },
+      icon: <MessageSquare className="w-[18px] h-[18px]" />,
+    },
+    {
+      id: 'services',
+      label: { id: 'Services', en: 'Services' },
+      icon: <LayoutGrid className="w-[18px] h-[18px]" />,
+    },
+    {
+      id: 'orders',
+      label: { id: 'Orders', en: 'Orders' },
+      icon: <ClipboardList className="w-[18px] h-[18px]" />,
+    },
+    { id: 'info', label: { id: 'Info', en: 'Info' }, icon: <Info className="w-[18px] h-[18px]" /> },
+  ];
+
+  return (
+    <div className="min-h-screen bg-white text-[#0A0A0A] flex justify-center">
+      {/* Desktop Left QR & Stay Info Panel */}
+      <QrPanel
+        lang={lang}
+        session={session}
+        showStaffPanel={showStaffPanel}
+        onToggleStaffPanel={() => setShowStaffPanel((s) => !s)}
+        activeTicketCount={activeTicketCount}
+      />
+
+      {/* Centered Mobile Guest App Viewport (360-430px) */}
+      <main className="flex-1 flex justify-center bg-white lg:bg-[#F7F7F7] min-h-screen">
+        <div className="w-full max-w-[430px] bg-white lg:border-x lg:border-neutral-200 flex flex-col min-h-screen relative">
+          {/* Top Bar */}
+          <header className="sticky top-0 z-20 bg-white/95 backdrop-blur-sm border-b border-neutral-200 px-5 py-3.5 flex items-center justify-between">
+            <button
+              onClick={() => {
+                setActiveTab('home');
+                setSelectedCategory(null);
+              }}
+              className="font-editorial text-2xl text-black tracking-tight cursor-pointer"
+            >
+              {PROPERTY_INFO.name}
+            </button>
+
+            <div className="flex items-center gap-2">
+              {/* Language Toggle */}
+              <div className="inline-flex border border-neutral-200 text-[11px] font-semibold">
+                <button
+                  onClick={() => setLang('id')}
+                  className={`px-2 py-1 cursor-pointer ${
+                    lang === 'id' ? 'bg-black text-white' : 'text-neutral-500 hover:text-black'
+                  }`}
+                >
+                  ID
+                </button>
+                <button
+                  onClick={() => setLang('en')}
+                  className={`px-2 py-1 cursor-pointer ${
+                    lang === 'en' ? 'bg-black text-white' : 'text-neutral-500 hover:text-black'
+                  }`}
+                >
+                  EN
+                </button>
+              </div>
+
+              {/* Mobile Staff Toggle */}
+              <button
+                onClick={() => setShowStaffPanel((s) => !s)}
+                className="lg:hidden p-1.5 border border-neutral-200 text-neutral-700 hover:border-black cursor-pointer"
+                aria-label="Toggle Staff Queue"
+              >
+                <SlidersHorizontal className="w-4 h-4" />
+              </button>
+            </div>
+          </header>
+
+          {/* Toast */}
+          {toast && (
+            <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-black text-white px-4 py-2 text-xs font-medium flex items-center gap-2 shadow-lg">
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              <span>{toast}</span>
+            </div>
+          )}
+
+          {/* View Body */}
+          <div className="flex-1 px-5 pt-5 pb-20">
+            {activeTab === 'home' && (
+              <HomeView
+                lang={lang}
+                session={session}
+                breakfastHours={breakfastHours}
+                items={items}
+                onNavigateTab={(tab) => {
+                  setActiveTab(tab);
+                  setSelectedCategory(null);
+                }}
+                onOpenCategory={(cat) => {
+                  setSelectedCategory(cat);
+                  setActiveTab('services');
+                }}
+                onSelectServiceItem={(item) => {
+                  setSelectedCategory(item.categoryId);
+                  setActiveTab('services');
+                }}
+                onOpenConciergeWithPrompt={(prompt) => {
+                  setConciergePrompt(prompt);
+                  setActiveTab('concierge');
+                }}
+                onOpenVerify={() => setVerifyModalOpen(true)}
+              />
+            )}
+
+            {activeTab === 'concierge' && (
+              <ConciergeView
+                lang={lang}
+                session={session}
+                breakfastHours={breakfastHours}
+                items={items}
+                messages={messages}
+                staffJoined={staffJoined}
+                initialPrompt={conciergePrompt}
+                onClearInitialPrompt={() => setConciergePrompt(undefined)}
+                onAddMessage={(msg) => setMessages((prev) => [...prev, msg])}
+                onSetStaffJoined={setStaffJoined}
+                onNavigateTab={setActiveTab}
+                onCreateQuickTicket={handleQuickConciergeTicket}
+              />
+            )}
+
+            {activeTab === 'services' && (
+              <ServicesView
+                lang={lang}
+                session={session}
+                items={items}
+                selectedCategory={selectedCategory}
+                bookings={bookings}
+                onSelectCategory={setSelectedCategory}
+                onSubmitDiningCart={handleSubmitDiningCart}
+                onSubmitRequest={handleSubmitRequest}
+                onSubmitSpaBooking={handleSubmitSpaBooking}
+              />
+            )}
+
+            {activeTab === 'orders' && (
+              <OrdersView
+                lang={lang}
+                session={session}
+                orders={orders}
+                bookings={bookings}
+                onOpenVerify={() => setVerifyModalOpen(true)}
+                onCancelOrder={handleCancelOrder}
+                onCancelBooking={(id) =>
+                  setBookings((prev) =>
+                    prev.map((b) => (b.id === id ? { ...b, status: 'Dibatalkan' } : b))
+                  )
+                }
+              />
+            )}
+
+            {activeTab === 'info' && (
+              <InfoView
+                lang={lang}
+                breakfastHours={breakfastHours}
+                onNavigateTab={(tab) => {
+                  setActiveTab(tab);
+                  setSelectedCategory(null);
+                }}
+              />
+            )}
+          </div>
+
+          {/* Sticky Bottom Navigation (5 Tabs) */}
+          <nav className="sticky bottom-0 z-20 bg-white border-t border-neutral-200 grid grid-cols-5">
+            {navItems.map((nav) => {
+              const isActive = activeTab === nav.id;
+              return (
+                <button
+                  key={nav.id}
+                  onClick={() => {
+                    setActiveTab(nav.id);
+                    if (nav.id !== 'services') setSelectedCategory(null);
+                  }}
+                  className={`relative py-2.5 flex flex-col items-center justify-center gap-1 transition-colors cursor-pointer ${
+                    isActive ? 'text-black' : 'text-neutral-400 hover:text-neutral-700'
+                  }`}
+                >
+                  {isActive && (
+                    <span className="absolute top-0 left-1/2 -translate-x-1/2 w-6 h-[2px] bg-black" />
+                  )}
+                  <div className="relative">
+                    {nav.icon}
+                    {nav.id === 'orders' && activeTicketCount > 0 && session.verified && (
+                      <span className="absolute -top-1 -right-2 bg-black text-white text-[9px] font-bold w-3.5 h-3.5 flex items-center justify-center tabular-nums">
+                        {activeTicketCount}
+                      </span>
+                    )}
+                  </div>
+                  <span className="text-[10px] font-medium tracking-wide">
+                    {t(nav.label, lang)}
+                  </span>
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+      </main>
+
+      {/* Staff Queue & Admin Side Panel */}
+      {showStaffPanel && (
+        <div className="fixed inset-0 z-40 lg:static lg:inset-auto flex justify-end bg-black/40 lg:bg-transparent">
+          <StaffAdminPanel
+            lang={lang}
+            orders={orders}
+            bookings={bookings}
+            items={items}
+            breakfastHours={breakfastHours}
+            onClose={() => setShowStaffPanel(false)}
+            onAdvanceOrder={handleAdvanceOrder}
+            onRejectOrder={handleRejectOrder}
+            onUpdateBookingStatus={(id, status) =>
+              setBookings((prev) =>
+                prev.map((b) => (b.id === id ? { ...b, status } : b))
+              )
+            }
+            onToggleItemAvailability={(itemId) =>
+              setItems((prev) =>
+                prev.map((i) => (i.id === itemId ? { ...i, available: !i.available } : i))
+              )
+            }
+            onUpdateBreakfastHours={(hours) => {
+              setBreakfastHours(hours);
+              showToast(
+                lang === 'id'
+                  ? `Jam sarapan diperbarui: ${hours}`
+                  : `Breakfast hours updated: ${hours}`
+              );
+            }}
+          />
+        </div>
+      )}
+
+      {/* Stay Verification Modal (G02) */}
+      <VerificationModal
+        lang={lang}
+        isOpen={verifyModalOpen}
+        onClose={() => {
+          setVerifyModalOpen(false);
+          setPendingAction(null);
+        }}
+        onVerified={handleVerified}
+      />
+    </div>
+  );
+}
+
+export default App;
