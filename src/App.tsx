@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Home,
   MessageSquare,
@@ -76,6 +76,10 @@ export function App() {
     setToast(msg);
     setTimeout(() => setToast(null), 3200);
   };
+
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [activeTab, selectedCategory]);
 
   const requireVerified = (action: () => void) => {
     if (session.verified) {

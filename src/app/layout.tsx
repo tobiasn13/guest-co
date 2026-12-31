@@ -18,6 +18,9 @@ const instrumentSerif = Instrument_Serif({
 export const metadata: Metadata = {
   title: 'Guest&Co — Digital Guest Experience',
   description: 'Minimalist modern digital guest service & concierge web app.',
+  icons: {
+    icon: '/favicon.svg',
+  },
 };
 
 export default function RootLayout({
