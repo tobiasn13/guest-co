@@ -15,11 +15,13 @@ const instrumentSerif = Instrument_Serif({
   variable: '--font-instrument',
 });
 
+const basePath = process.env.GITHUB_ACTIONS === 'true' ? '/guest-co' : '';
+
 export const metadata: Metadata = {
   title: 'Guest&Co — Digital Guest Experience',
   description: 'Minimalist modern digital guest service & concierge web app.',
   icons: {
-    icon: '/favicon.svg',
+    icon: `${basePath}/favicon.svg`,
   },
 };
 
