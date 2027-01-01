@@ -348,22 +348,22 @@ export const HomeView: React.FC<HomeViewProps> = ({
           </button>
         </div>
 
-        <div className="grid grid-cols-3 gap-2.5">
+        <div className="grid grid-cols-3 gap-x-2 gap-y-5 pt-1">
           {quickShortcuts.map((sc) => (
             <button
               key={sc.id}
               onClick={sc.onClick}
-              className="group flex flex-col items-center gap-2 rounded-2xl bg-[#272623] hover:bg-[#312F2B] border border-white/[0.06] py-4 px-2 transition-colors cursor-pointer"
+              className="group flex flex-col items-center gap-2 py-1 px-1 transition-opacity hover:opacity-80 cursor-pointer"
             >
-              <div
-                className={`w-11 h-11 rounded-2xl flex items-center justify-center transition-transform group-hover:scale-105 ${sc.accentClass}`}
-              >
+              <div className="h-9 flex items-center justify-center transition-transform group-hover:scale-110">
                 {sc.badge ? (
-                  <span className="text-[13px] font-bold tracking-[0.06em]">
+                  <span className="text-[22px] font-bold tracking-[-0.04em] text-[#D6C3A1]">
                     {sc.badge}
                   </span>
                 ) : (
-                  sc.icon
+                  <span className="text-[#F5F3EF] [&>svg]:w-[22px] [&>svg]:h-[22px] [&>svg]:stroke-[1.5]">
+                    {sc.icon}
+                  </span>
                 )}
               </div>
               <div className="text-center leading-tight">

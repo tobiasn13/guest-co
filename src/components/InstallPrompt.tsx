@@ -13,13 +13,14 @@ interface InstallPromptProps {
   lang: Language;
 }
 
-const STORAGE_KEY = 'heirloom_install_prompt_dismissed';
+const SESSION_KEY = 'guestco_install_prompt_closed';
 
 export const InstallPrompt: React.FC<InstallPromptProps> = ({ lang }) => {
   const [visible, setVisible] = useState(false);
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [showInstructions, setShowInstructions] = useState(false);
 
+  const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
   const isIos =
     typeof window !== 'undefined' && /iPad|iPhone|iPod/.test(window.navigator.userAgent);
 
@@ -32,7 +33,7 @@ export const InstallPrompt: React.FC<InstallPromptProps> = ({ lang }) => {
     if (isStandalone) return;
 
     try {
-      if (localStorage.getItem(STORAGE_KEY) === 'true') return;
+      if (sessionStorage.getItem(SESSION_KEY) === 'true') return;
     } catch {
       // Ignore storage restrictions
     }
@@ -45,10 +46,9 @@ export const InstallPrompt: React.FC<InstallPromptProps> = ({ lang }) => {
 
     window.addEventListener('beforeinstallprompt', handleBeforeInstall);
 
-    // Show first-open install notification even if browser doesn't emit beforeinstallprompt (e.g., iOS Safari)
     const timer = setTimeout(() => {
       setVisible(true);
-    }, 900);
+    }, 600);
 
     return () => {
       window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
@@ -59,7 +59,7 @@ export const InstallPrompt: React.FC<InstallPromptProps> = ({ lang }) => {
   const handleDismiss = () => {
     setVisible(false);
     try {
-      localStorage.setItem(STORAGE_KEY, 'true');
+      sessionStorage.setItem(SESSION_KEY, 'true');
     } catch {
       // Ignore storage restrictions
     }
@@ -81,15 +81,17 @@ export const InstallPrompt: React.FC<InstallPromptProps> = ({ lang }) => {
   if (!visible) return null;
 
   return (
-    <div className="absolute top-3 left-3 right-3 z-40 rounded-2xl bg-[#141413]/92 backdrop-blur-md text-white border border-white/15 p-3.5 shadow-xl">
+    <div className="absolute top-3 left-3 right-3 z-50 rounded-2xl bg-[#161514]/95 backdrop-blur-md text-[#F5F3EF] border border-white/15 p-3.5 shadow-2xl">
       <div className="flex items-start gap-3">
-        <div className="w-9 h-9 rounded-xl bg-white text-[#141413] flex items-center justify-center shrink-0">
-          <Download className="w-4 h-4 stroke-[2]" />
-        </div>
+        <img
+          src={`${basePath}/icons/icon-192.png`}
+          alt="Guest&Co"
+          className="w-10 h-10 rounded-xl shrink-0 border border-white/15 object-cover"
+        />
 
         <div className="flex-1 min-w-0">
           <p className="text-[12px] font-bold tracking-[-0.01em] leading-tight">
-            {lang === 'id' ? 'Pasang Aplikasi The Heirloom' : 'Install The Heirloom App'}
+            {lang === 'id' ? 'Pasang Aplikasi Guest&Co' : 'Install Guest&Co App'}
           </p>
           <p className="text-[11px] font-light text-white/70 mt-0.5 leading-snug">
             {lang === 'id'
@@ -115,9 +117,10 @@ export const InstallPrompt: React.FC<InstallPromptProps> = ({ lang }) => {
           <div className="flex items-center gap-2 mt-2.5">
             <button
               onClick={handleInstallClick}
-              className="rounded-full bg-white text-[#141413] px-3.5 py-1 text-[11px] font-semibold hover:bg-[#EAE6DF] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-full bg-[#D6C3A1] text-[#161514] px-3.5 py-1 text-[11px] font-semibold hover:bg-[#E5D4B6] transition-colors cursor-pointer"
             >
-              {lang === 'id' ? 'Install' : 'Install'}
+              <Download className="w-3 h-3" />
+              Install
             </button>
             <button
               onClick={handleDismiss}

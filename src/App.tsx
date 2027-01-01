@@ -116,111 +116,55 @@ export function App() {
     };
   }, [showWelcome]);
 
-  // Keep browser history in sync so Back navigates to previous in-app screen
+  // Deterministic in-app history stack so phone Back returns to previous page/tab (never straight to splash)
+  const historyStackRef = useRef<{ activeTab: MainTab; selectedCategory: CategoryId | null }[]>([
+    { activeTab: 'home', selectedCategory: null },
+  ]);
   const isPoppingRef = useRef(false);
-  const navStateRef = useRef({
-    activeTab,
-    selectedCategory,
-    showWelcome,
-    verifyModalOpen,
-    showStaffPanel,
-  });
+  const modalStateRef = useRef({ verifyModalOpen, showStaffPanel });
 
   useEffect(() => {
-    navStateRef.current = {
-      activeTab,
-      selectedCategory,
-      showWelcome,
-      verifyModalOpen,
-      showStaffPanel,
-    };
-  }, [activeTab, selectedCategory, showWelcome, verifyModalOpen, showStaffPanel]);
+    modalStateRef.current = { verifyModalOpen, showStaffPanel };
+  }, [verifyModalOpen, showStaffPanel]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    window.history.replaceState(
-      { guestCo: true, activeTab: 'home', selectedCategory: null },
-      ''
-    );
+    // Keep a guard entry in browser history so pressing Back inside the app never exits unexpectedly
+    window.history.replaceState({ guestCo: true, root: true }, '');
+    window.history.pushState({ guestCo: true, depth: 0 }, '');
 
-    const handlePopState = (e: PopStateEvent) => {
-      isPoppingRef.current = true;
-      const current = navStateRef.current;
+    const handlePopState = () => {
+      const { verifyModalOpen: modalOpen, showStaffPanel: staffOpen } = modalStateRef.current;
 
-      // Priority 1: close modals/panels first
-      if (current.verifyModalOpen) {
+      // Priority 1: close open modals/panels first
+      if (modalOpen) {
         setVerifyModalOpen(false);
         setPendingAction(null);
-        window.history.pushState(
-          {
-            guestCo: true,
-            activeTab: current.activeTab,
-            selectedCategory: current.selectedCategory,
-          },
-          ''
-        );
+        window.history.pushState({ guestCo: true, depth: historyStackRef.current.length }, '');
         return;
       }
 
-      if (current.showStaffPanel) {
+      if (staffOpen) {
         setShowStaffPanel(false);
-        window.history.pushState(
-          {
-            guestCo: true,
-            activeTab: current.activeTab,
-            selectedCategory: current.selectedCategory,
-          },
-          ''
-        );
+        window.history.pushState({ guestCo: true, depth: historyStackRef.current.length }, '');
         return;
       }
 
-      // Priority 2: restore popped in-app tab/category without re-opening splash
-      const state = e.state;
-      if (state && state.guestCo) {
-        const nextTab = (state.activeTab ?? 'home') as MainTab;
-        const nextCat = (state.selectedCategory ?? null) as CategoryId | null;
-        if (
-          nextTab === 'home' &&
-          nextCat === null &&
-          current.activeTab === 'home' &&
-          current.selectedCategory === null &&
-          !current.showWelcome
-        ) {
-          setShowWelcome(true);
-          window.history.pushState(
-            { guestCo: true, activeTab: 'home', selectedCategory: null },
-            ''
-          );
-          return;
-        }
-        setActiveTab(nextTab);
-        setSelectedCategory(nextCat);
+      // Priority 2: pop previous visited page/tab from explicit stack (stay off welcome splash)
+      const stack = historyStackRef.current;
+      if (stack.length > 1) {
+        stack.pop();
+        const prev = stack[stack.length - 1];
+        isPoppingRef.current = true;
+        setActiveTab(prev.activeTab);
+        setSelectedCategory(prev.selectedCategory);
         setShowWelcome(false);
         return;
       }
 
-      // Priority 3: step back gracefully inside the app instead of leaving
-      if (current.selectedCategory) {
-        setSelectedCategory(null);
-        window.history.pushState(
-          { guestCo: true, activeTab: current.activeTab, selectedCategory: null },
-          ''
-        );
-      } else if (current.activeTab !== 'home') {
-        setActiveTab('home');
-        setSelectedCategory(null);
-        window.history.pushState(
-          { guestCo: true, activeTab: 'home', selectedCategory: null },
-          ''
-        );
-      } else if (!current.showWelcome) {
-        setShowWelcome(true);
-        window.history.pushState(
-          { guestCo: true, activeTab: 'home', selectedCategory: null },
-          ''
-        );
-      }
+      // Already at root Home — keep user inside the app (never kick straight to splash or close app)
+      setShowWelcome(false);
+      window.history.pushState({ guestCo: true, depth: 0 }, '');
     };
 
     window.addEventListener('popstate', handlePopState);
@@ -233,19 +177,13 @@ export function App() {
       isPoppingRef.current = false;
       return;
     }
-    const prev = window.history.state;
-    if (
-      prev &&
-      prev.guestCo &&
-      prev.activeTab === activeTab &&
-      prev.selectedCategory === selectedCategory
-    ) {
+    const stack = historyStackRef.current;
+    const top = stack[stack.length - 1];
+    if (top && top.activeTab === activeTab && top.selectedCategory === selectedCategory) {
       return;
     }
-    window.history.pushState(
-      { guestCo: true, activeTab, selectedCategory },
-      ''
-    );
+    stack.push({ activeTab, selectedCategory });
+    window.history.pushState({ guestCo: true, depth: stack.length - 1 }, '');
   }, [activeTab, selectedCategory]);
 
   const requireVerified = (action: () => void) => {

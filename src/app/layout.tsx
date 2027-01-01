@@ -24,8 +24,14 @@ export const metadata: Metadata = {
     title: 'Guest&Co',
   },
   icons: {
-    icon: `${basePath}/favicon.svg`,
-    apple: `${basePath}/favicon.svg`,
+    icon: [
+      { url: `${basePath}/favicon.svg`, type: 'image/svg+xml' },
+      { url: `${basePath}/icons/icon-192.png`, sizes: '192x192', type: 'image/png' },
+      { url: `${basePath}/icons/icon-512.png`, sizes: '512x512', type: 'image/png' },
+    ],
+    apple: [
+      { url: `${basePath}/apple-touch-icon.png`, sizes: '180x180', type: 'image/png' },
+    ],
   },
 };
 
