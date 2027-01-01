@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 
@@ -10,11 +10,22 @@ const plusJakarta = Plus_Jakarta_Sans({
 
 const basePath = process.env.GITHUB_ACTIONS === 'true' ? '/guest-co' : '';
 
+export const viewport: Viewport = {
+  themeColor: '#10100F',
+};
+
 export const metadata: Metadata = {
   title: 'The Heirloom Slipi — Guest Experience',
   description: 'Digital guest concierge & services for The Heirloom Slipi, Jakarta Barat.',
+  manifest: `${basePath}/manifest.webmanifest`,
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'black-translucent',
+    title: 'The Heirloom',
+  },
   icons: {
     icon: `${basePath}/favicon.svg`,
+    apple: `${basePath}/favicon.svg`,
   },
 };
 

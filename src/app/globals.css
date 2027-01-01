@@ -30,3 +30,17 @@
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
+
+@keyframes suiteZoom {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.09);
+  }
+}
+
+.animate-suite-zoom {
+  animation: suiteZoom 14s ease-out forwards;
+  will-change: transform;
+}

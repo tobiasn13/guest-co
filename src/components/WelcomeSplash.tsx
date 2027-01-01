@@ -91,6 +91,9 @@ export const WelcomeSplash: React.FC<WelcomeSplashProps> = ({
     }
   };
 
+  const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
+  const suiteImageSrc = `${basePath}/images/suite-hero.jpg`;
+
   return (
     <div
       onPointerDown={handlePointerDown}
@@ -106,18 +109,25 @@ export const WelcomeSplash: React.FC<WelcomeSplashProps> = ({
           ? 'none'
           : 'transform 560ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms ease',
       }}
-      className={`absolute inset-0 z-30 flex flex-col justify-between px-7 py-10 bg-[#10100F] text-white select-none touch-none ${
+      className={`absolute inset-0 z-30 flex flex-col justify-between px-7 py-10 bg-[#10100F] text-white select-none touch-none overflow-hidden ${
         visible ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
       }`}
     >
-      {/* Ambient subtle architectural glow */}
-      <div
+      {/* Full-bleed suite bedroom photo with subtle Ken Burns zoom-in */}
+      <img
+        key={visible ? 'splash-visible' : 'splash-hidden'}
+        src={suiteImageSrc}
+        alt="The Heirloom Slipi Suite"
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-white/[0.06] blur-3xl"
+        className={`pointer-events-none absolute inset-0 w-full h-full object-cover object-center ${
+          visible ? 'animate-suite-zoom' : ''
+        }`}
       />
+
+      {/* Refined dark editorial gradient scrim for crisp legibility */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-16 -left-20 w-64 h-64 rounded-full bg-[#C9B38C]/[0.10] blur-3xl"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/55 via-black/35 to-black/75"
       />
 
       {/* Top Brand + Location */}

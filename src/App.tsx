@@ -36,6 +36,9 @@ import { OrdersView } from './components/OrdersView';
 import { InfoView } from './components/InfoView';
 import { StaffAdminPanel } from './components/StaffAdminPanel';
 import { WelcomeSplash } from './components/WelcomeSplash';
+import { InstallPrompt } from './components/InstallPrompt';
+
+const IDLE_TIMEOUT_MS = 45_000;
 
 export function App() {
   const [lang, setLang] = useState<Language>('en');
@@ -84,6 +87,34 @@ export function App() {
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: 0 });
   }, [activeTab, selectedCategory]);
+
+  // Return to full-screen welcome splash when idle
+  useEffect(() => {
+    if (showWelcome) return;
+
+    let timer: ReturnType<typeof setTimeout>;
+    const resetTimer = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        setShowWelcome(true);
+      }, IDLE_TIMEOUT_MS);
+    };
+
+    const events: (keyof WindowEventMap)[] = [
+      'pointerdown',
+      'pointermove',
+      'keydown',
+      'wheel',
+      'touchstart',
+    ];
+    events.forEach((ev) => window.addEventListener(ev, resetTimer, { passive: true }));
+    resetTimer();
+
+    return () => {
+      clearTimeout(timer);
+      events.forEach((ev) => window.removeEventListener(ev, resetTimer));
+    };
+  }, [showWelcome]);
 
   const requireVerified = (action: () => void) => {
     if (session.verified) {
@@ -322,6 +353,9 @@ export function App() {
       {/* Centered Mobile Guest App Viewport (360-430px) */}
       <main className="flex-1 flex justify-center bg-white lg:bg-[#F3F2EE] h-full overflow-hidden">
         <div className="w-full max-w-[430px] bg-white lg:border-x lg:border-neutral-200/70 flex flex-col h-full overflow-hidden relative">
+          {/* First-open Install-to-Phone PWA Notification */}
+          <InstallPrompt lang={lang} />
+
           {/* Full-screen Welcome Splash Slide (Hi, Toby!) */}
           <WelcomeSplash
             lang={lang}
