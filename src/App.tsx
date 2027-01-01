@@ -585,7 +585,7 @@ export function App() {
           </div>
 
           {/* Fixed Bottom Navigation (5 Tabs) */}
-          <nav className="shrink-0 z-20 bg-[#1E1D1B]/95 backdrop-blur-md border-t border-white/[0.08] grid grid-cols-5">
+          <nav className="shrink-0 z-20 bg-[#1E1D1B]/95 backdrop-blur-md border-t border-white/[0.08] grid grid-cols-5 pb-[env(safe-area-inset-bottom)]">
             {navItems.map((nav) => {
               const isActive = activeTab === nav.id;
               return (

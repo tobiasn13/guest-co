@@ -12,6 +12,7 @@ const basePath = process.env.GITHUB_ACTIONS === 'true' ? '/guest-co' : '';
 
 export const viewport: Viewport = {
   themeColor: '#1C1B19',
+  viewportFit: 'cover',
 };
 
 export const metadata: Metadata = {
