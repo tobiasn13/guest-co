@@ -116,6 +116,7 @@ export const INITIAL_SERVICE_ITEMS: ServiceItem[] = [
     hours: '11:00 – 22:30',
     department: 'Dining',
     isDining: true,
+    image: '/images/offer-lepiatto.jpg',
   },
   {
     id: 'din-laozi',
@@ -132,6 +133,7 @@ export const INITIAL_SERVICE_ITEMS: ServiceItem[] = [
     hours: '11:00 – 22:00',
     department: 'Dining',
     isDining: true,
+    image: '/images/menu-peking-duck.jpg',
   },
   {
     id: 'din-kongzi',
@@ -148,6 +150,24 @@ export const INITIAL_SERVICE_ITEMS: ServiceItem[] = [
     hours: '14:00 – 18:00',
     department: 'Dining',
     isDining: true,
+    image: '/images/offer-kongzi.jpg',
+  },
+  {
+    id: 'din-founders',
+    categoryId: 'dining',
+    title: { id: "Classic Negroni — Founders' Club", en: "Classic Negroni — Founders' Club" },
+    description: {
+      id: 'Gin botani, vermouth manis, dan bitter dengan aroma kulit jeruk segar.',
+      en: 'Botanical gin, sweet vermouth, and bitter infused with fresh orange peel.',
+    },
+    synonyms: ['bar', 'cocktail', 'negroni', 'founders', 'drink', 'minum'],
+    price: 165000,
+    isPlusPlus: true,
+    available: true,
+    hours: '17:00 – 01:00',
+    department: 'Dining',
+    isDining: true,
+    image: '/images/offer-founders.jpg',
   },
   {
     id: 'din-heiress',
@@ -163,6 +183,7 @@ export const INITIAL_SERVICE_ITEMS: ServiceItem[] = [
     hours: '06:30 – 22:30',
     department: 'Dining',
     isDining: true,
+    image: '/images/menu-breakfast.jpg',
   },
 
   // 2. Housekeeping
@@ -360,6 +381,7 @@ export const INITIAL_FACILITIES: Facility[] = [
     },
     actionLabel: { id: 'Lihat Menu', en: 'View Menu' },
     actionTab: 'services',
+    image: '/images/fnb-interior.jpg',
   },
   {
     id: 'fac-lepiatto',
@@ -374,6 +396,7 @@ export const INITIAL_FACILITIES: Facility[] = [
     },
     actionLabel: { id: 'Lihat Menu', en: 'View Menu' },
     actionTab: 'services',
+    image: '/images/offer-lepiatto.jpg',
   },
   {
     id: 'fac-kongzi',
@@ -388,6 +411,7 @@ export const INITIAL_FACILITIES: Facility[] = [
     },
     actionLabel: { id: 'Pesan Sekarang', en: 'Order Now' },
     actionTab: 'services',
+    image: '/images/offer-kongzi.jpg',
   },
   {
     id: 'fac-founders',
@@ -401,6 +425,7 @@ export const INITIAL_FACILITIES: Facility[] = [
       id: 'Bar Italia intim dengan aperitif, koktail klasik, dan small plates untuk malam santai.',
       en: 'Intimate Italian bar serving aperitifs, classic cocktails, and curated small plates.',
     },
+    image: '/images/offer-founders.jpg',
   },
   {
     id: 'fac-laozi',
@@ -413,6 +438,7 @@ export const INITIAL_FACILITIES: Facility[] = [
       id: 'Restoran Tiongkok klasik dengan hidangan signature hangat untuk dinikmati bersama.',
       en: 'Classic Chinese favourites and signature specialties in a warm sharing atmosphere.',
     },
+    image: '/images/menu-peking-duck.jpg',
   },
   {
     id: 'fac-pool',

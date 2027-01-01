@@ -78,9 +78,9 @@ export const InfoView: React.FC<InfoViewProps> = ({
             <p className="text-sm font-semibold text-black mt-0.5 tabular-nums">
               {breakfastHours}
             </p>
-            <p className="text-xs text-neutral-500">Pendopo Kitchen &amp; Bar</p>
+            <p className="text-xs text-neutral-500">The Heiress · Lobby Level</p>
           </div>
-          <span className="text-[10px] uppercase tracking-[0.15em] px-2 py-1 bg-black text-white font-semibold">
+          <span className="text-[10px] uppercase tracking-[0.15em] px-2 py-1 bg-black text-white font-semibold rounded-full">
             {lang === 'id' ? 'Setiap Hari' : 'Daily'}
           </span>
         </div>
@@ -92,7 +92,7 @@ export const InfoView: React.FC<InfoViewProps> = ({
           <button
             key={f.id}
             onClick={() => setFilter(f.id)}
-            className={`shrink-0 px-3 py-1.5 text-xs font-medium border transition-colors cursor-pointer ${
+            className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
               filter === f.id
                 ? 'bg-black text-white border-black'
                 : 'bg-white text-neutral-600 border-neutral-200 hover:border-black'
@@ -104,38 +104,79 @@ export const InfoView: React.FC<InfoViewProps> = ({
       </div>
 
       {/* Facilities List */}
-      <div className="space-y-3">
+      <div className="space-y-3.5">
         {visibleFacilities.map((fac) => (
-          <div key={fac.id} className="border border-neutral-200 bg-white p-4 space-y-3">
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <h3 className="font-editorial text-xl text-black">
-                  {t(fac.name, lang)}
-                </h3>
-                <div className="flex items-center gap-3 text-[11px] text-neutral-500 mt-1">
-                  <span className="flex items-center gap-1">
-                    <MapPin className="w-3 h-3" />
-                    {t(fac.location, lang)}
-                  </span>
+          <div key={fac.id} className="rounded-3xl overflow-hidden border border-neutral-200 bg-white">
+            {fac.image && (
+              <div className="relative h-40 w-full overflow-hidden bg-[#1E1D1B]">
+                <img
+                  src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}${fac.image}`}
+                  alt={t(fac.name, lang)}
+                  className="w-full h-full object-cover object-center"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent"
+                />
+                <span
+                  className={`absolute top-3 right-3 text-[10px] uppercase tracking-[0.14em] px-2.5 py-1 rounded-full font-semibold backdrop-blur-md ${
+                    fac.isOpen
+                      ? 'bg-[#D6C3A1] text-[#1C1B19]'
+                      : 'bg-black/55 text-white/85 border border-white/15'
+                  }`}
+                >
+                  {fac.isOpen
+                    ? lang === 'id'
+                      ? 'Buka'
+                      : 'Open'
+                    : lang === 'id'
+                      ? 'Tutup'
+                      : 'Closed'}
+                </span>
+                <div className="absolute bottom-3 left-4 right-4">
+                  <h3 className="text-xl font-bold tracking-[-0.025em] text-white leading-tight">
+                    {t(fac.name, lang)}
+                  </h3>
+                  <div className="flex items-center gap-1.5 text-[11px] text-white/80 mt-0.5">
+                    <MapPin className="w-3 h-3 text-[#D6C3A1]" />
+                    <span>{t(fac.location, lang)}</span>
+                  </div>
                 </div>
               </div>
+            )}
 
-              <span
-                className={`shrink-0 text-[10px] uppercase tracking-[0.14em] px-2 py-0.5 font-semibold ${
-                  fac.isOpen
-                    ? 'bg-black text-white'
-                    : 'bg-neutral-100 text-neutral-500 border border-neutral-200'
-                }`}
-              >
-                {fac.isOpen
-                  ? lang === 'id'
-                    ? 'Buka'
-                    : 'Open'
-                  : lang === 'id'
-                    ? 'Tutup'
-                    : 'Closed'}
-              </span>
-            </div>
+            <div className="p-4 space-y-3">
+              {!fac.image && (
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 className="font-editorial text-xl text-black">
+                      {t(fac.name, lang)}
+                    </h3>
+                    <div className="flex items-center gap-3 text-[11px] text-neutral-500 mt-1">
+                      <span className="flex items-center gap-1">
+                        <MapPin className="w-3 h-3" />
+                        {t(fac.location, lang)}
+                      </span>
+                    </div>
+                  </div>
+
+                  <span
+                    className={`shrink-0 text-[10px] uppercase tracking-[0.14em] px-2.5 py-0.5 rounded-full font-semibold ${
+                      fac.isOpen
+                        ? 'bg-black text-white'
+                        : 'bg-neutral-100 text-neutral-500 border border-neutral-200'
+                    }`}
+                  >
+                    {fac.isOpen
+                      ? lang === 'id'
+                        ? 'Buka'
+                        : 'Open'
+                      : lang === 'id'
+                        ? 'Tutup'
+                        : 'Closed'}
+                  </span>
+                </div>
+              )}
 
             <p className="text-xs text-neutral-600 leading-relaxed">
               {t(fac.description, lang)}
@@ -159,6 +200,7 @@ export const InfoView: React.FC<InfoViewProps> = ({
                   <ArrowUpRight className="w-3.5 h-3.5" />
                 </button>
               )}
+            </div>
             </div>
           </div>
         ))}

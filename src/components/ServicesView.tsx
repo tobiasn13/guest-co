@@ -75,11 +75,70 @@ export const ServicesView: React.FC<ServicesViewProps> = ({
   const [spaNotes, setSpaNotes] = useState('');
   const [spaLimitWarn, setSpaLimitWarn] = useState(false);
 
+  const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
+  const [diningOutlet, setDiningOutlet] = useState<'all' | 'lepiatto' | 'kongzi' | 'founders' | 'laozi' | 'heiress'>('all');
+
+  const DINING_OUTLETS = [
+    {
+      id: 'all' as const,
+      label: { id: 'Semua Outlet', en: 'All Outlets' },
+      title: { id: 'Resto, Kafe & Bar', en: 'Dining, Cafe & Bar' },
+      subtitle: { id: 'Interior & teras malam · Lantai Lobby – 3', en: 'Interior & evening terrace · Lobby – 3rd Floor' },
+      hours: '06:30 – 01:00 WIB',
+      image: '/images/fnb-interior.jpg',
+    },
+    {
+      id: 'lepiatto' as const,
+      label: { id: 'Le Piatto', en: 'Le Piatto' },
+      title: { id: 'Le Piatto', en: 'Le Piatto' },
+      subtitle: { id: 'French-Italian Dining · Lantai 2', en: 'French-Italian Dining · 2nd Floor' },
+      hours: '11:30 – 23:00 WIB',
+      image: '/images/offer-lepiatto.jpg',
+    },
+    {
+      id: 'kongzi' as const,
+      label: { id: 'Kong Zi', en: 'Kong Zi' },
+      title: { id: 'Kong Zi Pavilion', en: 'Kong Zi Pavilion' },
+      subtitle: { id: 'Cafe & Tea Lounge · Mezzanine', en: 'Cafe & Tea Lounge · Mezzanine' },
+      hours: '10:00 – 20:00 WIB',
+      image: '/images/offer-kongzi.jpg',
+    },
+    {
+      id: 'founders' as const,
+      label: { id: "Founders'", en: "Founders'" },
+      title: { id: "Founders' Club", en: "Founders' Club" },
+      subtitle: { id: 'Italian Cocktail Bar · Lantai 2', en: 'Italian Cocktail Bar · 2nd Floor' },
+      hours: '17:00 – 01:00 WIB',
+      image: '/images/offer-founders.jpg',
+    },
+    {
+      id: 'laozi' as const,
+      label: { id: 'Lao Zi', en: 'Lao Zi' },
+      title: { id: 'Lao Zi', en: 'Lao Zi' },
+      subtitle: { id: 'Classic Chinese · Lantai 3', en: 'Classic Chinese · 3rd Floor' },
+      hours: '11:00 – 22:00 WIB',
+      image: '/images/fnb-interior.jpg',
+    },
+    {
+      id: 'heiress' as const,
+      label: { id: 'The Heiress', en: 'The Heiress' },
+      title: { id: 'The Heiress', en: 'The Heiress' },
+      subtitle: { id: 'All-Day Dining · Lobby Level', en: 'All-Day Dining · Lobby Level' },
+      hours: '06:30 – 22:30 WIB',
+      image: '/images/fnb-interior.jpg',
+    },
+  ];
+
+  const activeOutletMeta = DINING_OUTLETS.find((o) => o.id === diningOutlet) ?? DINING_OUTLETS[0];
+
   const categoryObj = SERVICE_CATEGORIES.find((c) => c.id === selectedCategory) ?? null;
-  const categoryItems = useMemo(
-    () => items.filter((i) => i.categoryId === selectedCategory),
-    [items, selectedCategory]
-  );
+  const categoryItems = useMemo(() => {
+    const base = items.filter((i) => i.categoryId === selectedCategory);
+    if (selectedCategory === 'dining' && diningOutlet !== 'all') {
+      return base.filter((i) => i.id.includes(diningOutlet));
+    }
+    return base;
+  }, [items, selectedCategory, diningOutlet]);
 
   // Dining totals
   const cartCount = cart.reduce((sum, l) => sum + l.qty, 0);
@@ -343,109 +402,187 @@ export const ServicesView: React.FC<ServicesViewProps> = ({
         </div>
       ) : (
         /* Standard Service / Dining List */
-        <div className="space-y-3">
-          {categoryItems.map((item) => {
-            const qtyInCart = getCartQty(item.id);
-            return (
-              <div
-                key={item.id}
-                className={`border p-4 space-y-2.5 transition-colors ${
-                  item.available
-                    ? 'border-neutral-200 bg-white'
-                    : 'border-neutral-200 bg-neutral-50 opacity-70'
-                }`}
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <h3 className="text-sm font-semibold text-black">
-                        {t(item.title, lang)}
-                      </h3>
-                      {!item.available && (
-                        <span className="text-[10px] uppercase tracking-wider px-1.5 py-0.5 bg-neutral-200 text-neutral-700 font-semibold">
-                          {lang === 'id' ? 'Habis' : 'Sold Out'}
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-xs text-neutral-500 mt-1 leading-relaxed">
-                      {t(item.description, lang)}
-                    </p>
-                    {item.hours && (
-                      <p className="text-[11px] text-neutral-400 mt-1 tabular-nums">
-                        {lang === 'id' ? 'Jam layanan:' : 'Hours:'} {item.hours}
-                      </p>
-                    )}
-                  </div>
+        <div className="space-y-4">
+          {selectedCategory === 'dining' && (
+            <div className="space-y-3">
+              {/* Full-bleed Interior / Exterior Hero Header */}
+              <div className="relative h-48 rounded-3xl overflow-hidden border border-white/[0.08] bg-[#252421] flex flex-col justify-between p-5">
+                <img
+                  key={activeOutletMeta.image}
+                  src={`${basePath}${activeOutletMeta.image}`}
+                  alt={t(activeOutletMeta.title, lang)}
+                  className="pointer-events-none absolute inset-0 w-full h-full object-cover object-center"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/40"
+                />
 
-                  <div className="text-right shrink-0">
-                    {item.price === null ? (
-                      <span className="text-[11px] font-medium text-neutral-600 border border-neutral-200 px-2 py-0.5">
-                        {lang === 'id' ? 'Tanya staf' : 'Ask staff'}
-                      </span>
-                    ) : item.price === 0 ? (
-                      <span className="text-[11px] text-neutral-500">
-                        {lang === 'id' ? 'Gratis' : 'Complimentary'}
-                      </span>
-                    ) : (
-                      <span className="text-xs font-semibold tabular-nums text-black">
-                        {formatIDR(item.price)}
-                        {item.isPlusPlus ? '++' : ''}
-                      </span>
-                    )}
-                  </div>
+                <div className="relative flex items-center justify-between gap-2">
+                  <span className="rounded-full bg-black/45 backdrop-blur-md border border-white/15 px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.18em] text-[#E6D3B1]">
+                    Interior &amp; Terrace
+                  </span>
+                  <span className="rounded-full bg-black/40 backdrop-blur-md px-2.5 py-1 text-[10px] font-light text-white/85 tabular-nums">
+                    {activeOutletMeta.hours}
+                  </span>
                 </div>
 
-                {/* Actions */}
-                <div className="pt-1 flex justify-end">
-                  {!item.available ? (
-                    <span className="text-[11px] text-neutral-400">
-                      {lang === 'id' ? 'Tidak tersedia saat ini' : 'Currently unavailable'}
-                    </span>
-                  ) : item.isDining && item.price !== null ? (
-                    qtyInCart > 0 ? (
-                      <div className="inline-flex items-center border border-black">
-                        <button
-                          onClick={() => updateCart(item, -1)}
-                          className="px-2.5 py-1 hover:bg-neutral-100 cursor-pointer"
-                          aria-label="Decrease"
-                        >
-                          <Minus className="w-3.5 h-3.5" />
-                        </button>
-                        <span className="px-3 text-xs font-semibold tabular-nums">
-                          {qtyInCart}
-                        </span>
-                        <button
-                          onClick={() => updateCart(item, 1)}
-                          className="px-2.5 py-1 hover:bg-neutral-100 cursor-pointer"
-                          aria-label="Increase"
-                        >
-                          <Plus className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    ) : (
-                      <button
-                        onClick={() => updateCart(item, 1)}
-                        className="border border-black px-3 py-1.5 text-xs font-semibold text-black hover:bg-black hover:text-white transition-colors cursor-pointer"
-                      >
-                        + {lang === 'id' ? 'Tambah' : 'Add'}
-                      </button>
-                    )
-                  ) : (
-                    <button
-                      onClick={() => {
-                        setActiveRequestItem(item);
-                        setReqQty(1);
-                        setReqNote('');
-                      }}
-                      className="border border-black px-3.5 py-1.5 text-xs font-semibold text-black hover:bg-black hover:text-white transition-colors cursor-pointer"
-                    >
-                      {lang === 'id' ? 'Minta Layanan' : 'Request'}
-                    </button>
-                  )}
+                <div className="relative space-y-1">
+                  <h2 className="text-[24px] leading-tight font-bold tracking-[-0.03em] text-white">
+                    {t(activeOutletMeta.title, lang)}
+                  </h2>
+                  <p className="text-[11px] font-light text-white/80">
+                    {t(activeOutletMeta.subtitle, lang)}
+                  </p>
                 </div>
               </div>
-            );
-          })}
+
+              {/* Outlet Switcher Pills */}
+              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+                {DINING_OUTLETS.map((outlet) => {
+                  const active = diningOutlet === outlet.id;
+                  return (
+                    <button
+                      key={outlet.id}
+                      onClick={() => setDiningOutlet(outlet.id)}
+                      className={`shrink-0 rounded-full px-3.5 py-1.5 text-[11px] font-medium transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-[#D6C3A1] text-[#1C1B19]'
+                          : 'bg-[#272623] text-[#A8A29A] border border-white/[0.08] hover:text-white'
+                      }`}
+                    >
+                      {t(outlet.label, lang)}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          <div className="space-y-3">
+            {categoryItems.map((item) => {
+              const qtyInCart = getCartQty(item.id);
+              return (
+                <div
+                  key={item.id}
+                  className={`rounded-2xl border p-3.5 transition-colors ${
+                    item.available
+                      ? 'border-neutral-200 bg-white'
+                      : 'border-neutral-200 bg-neutral-50 opacity-75'
+                  }`}
+                >
+                  <div className="flex items-start gap-3">
+                    {item.image && (
+                      <div className="relative w-24 h-24 rounded-2xl overflow-hidden shrink-0 bg-[#1E1D1B]">
+                        <img
+                          src={`${basePath}${item.image}`}
+                          alt={t(item.title, lang)}
+                          className="w-full h-full object-cover object-center"
+                        />
+                        {!item.available && (
+                          <div className="absolute inset-0 bg-black/55 flex items-center justify-center">
+                            <span className="text-[9px] uppercase tracking-wider font-semibold text-white">
+                              {lang === 'id' ? 'Habis' : 'Sold Out'}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    <div className="flex-1 min-w-0 flex flex-col justify-between gap-2">
+                      <div>
+                        <div className="flex items-start justify-between gap-2">
+                          <h3 className="text-[13px] font-semibold text-black leading-snug">
+                            {t(item.title, lang)}
+                          </h3>
+                          {!item.available && !item.image && (
+                            <span className="shrink-0 text-[10px] uppercase tracking-wider px-1.5 py-0.5 bg-neutral-200 text-neutral-700 font-semibold">
+                              {lang === 'id' ? 'Habis' : 'Sold Out'}
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-[11px] text-neutral-500 mt-1 leading-relaxed line-clamp-2">
+                          {t(item.description, lang)}
+                        </p>
+                        {item.hours && (
+                          <p className="text-[10px] text-neutral-400 mt-1 tabular-nums">
+                            {lang === 'id' ? 'Jam:' : 'Hours:'} {item.hours}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="flex items-center justify-between gap-2 pt-0.5">
+                        <div>
+                          {item.price === null ? (
+                            <span className="text-[10px] font-medium text-neutral-600 border border-neutral-200 rounded-full px-2 py-0.5">
+                              {lang === 'id' ? 'Tanya staf' : 'Ask staff'}
+                            </span>
+                          ) : item.price === 0 ? (
+                            <span className="text-[11px] text-neutral-500">
+                              {lang === 'id' ? 'Gratis' : 'Complimentary'}
+                            </span>
+                          ) : (
+                            <span className="text-xs font-semibold tabular-nums text-black">
+                              {formatIDR(item.price)}
+                              {item.isPlusPlus ? '++' : ''}
+                            </span>
+                          )}
+                        </div>
+
+                        <div>
+                          {!item.available ? (
+                            <span className="text-[10px] text-neutral-400">
+                              {lang === 'id' ? 'Tidak tersedia' : 'Unavailable'}
+                            </span>
+                          ) : item.isDining && item.price !== null ? (
+                            qtyInCart > 0 ? (
+                              <div className="inline-flex items-center rounded-full border border-neutral-300 overflow-hidden">
+                                <button
+                                  onClick={() => updateCart(item, -1)}
+                                  className="px-2 py-1 hover:bg-neutral-100 cursor-pointer"
+                                  aria-label="Decrease"
+                                >
+                                  <Minus className="w-3 h-3" />
+                                </button>
+                                <span className="px-2 text-xs font-semibold tabular-nums">
+                                  {qtyInCart}
+                                </span>
+                                <button
+                                  onClick={() => updateCart(item, 1)}
+                                  className="px-2 py-1 hover:bg-neutral-100 cursor-pointer"
+                                  aria-label="Increase"
+                                >
+                                  <Plus className="w-3 h-3" />
+                                </button>
+                              </div>
+                            ) : (
+                              <button
+                                onClick={() => updateCart(item, 1)}
+                                className="rounded-full bg-black text-white px-3 py-1 text-[11px] font-semibold hover:opacity-85 transition-opacity cursor-pointer"
+                              >
+                                + {lang === 'id' ? 'Tambah' : 'Add'}
+                              </button>
+                            )
+                          ) : (
+                            <button
+                              onClick={() => {
+                                setActiveRequestItem(item);
+                                setReqQty(1);
+                                setReqNote('');
+                              }}
+                              className="rounded-full border border-black px-3 py-1 text-[11px] font-semibold text-black hover:bg-black hover:text-white transition-colors cursor-pointer"
+                            >
+                              {lang === 'id' ? 'Minta Layanan' : 'Request'}
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       )}
 

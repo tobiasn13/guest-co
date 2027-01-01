@@ -48,6 +48,7 @@ export interface ServiceItem {
   department: Department;
   isDining?: boolean;
   isSpaBooking?: boolean;
+  image?: string;
 }
 
 export type FacilityCategory = 'dining' | 'wellness' | 'facilities' | 'policies';
@@ -63,6 +64,7 @@ export interface Facility {
   description: LocalizedText;
   actionLabel?: LocalizedText;
   actionTab?: MainTab;
+  image?: string;
 }
 
 export interface Promotion {
