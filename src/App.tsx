@@ -139,7 +139,7 @@ export function App() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     window.history.replaceState(
-      { guestCo: true, activeTab: 'home', selectedCategory: null, showWelcome: true },
+      { guestCo: true, activeTab: 'home', selectedCategory: null },
       ''
     );
 
@@ -156,7 +156,6 @@ export function App() {
             guestCo: true,
             activeTab: current.activeTab,
             selectedCategory: current.selectedCategory,
-            showWelcome: current.showWelcome,
           },
           ''
         );
@@ -170,19 +169,34 @@ export function App() {
             guestCo: true,
             activeTab: current.activeTab,
             selectedCategory: current.selectedCategory,
-            showWelcome: current.showWelcome,
           },
           ''
         );
         return;
       }
 
-      // Priority 2: restore popped in-app state
+      // Priority 2: restore popped in-app tab/category without re-opening splash
       const state = e.state;
       if (state && state.guestCo) {
-        setActiveTab(state.activeTab ?? 'home');
-        setSelectedCategory(state.selectedCategory ?? null);
-        setShowWelcome(Boolean(state.showWelcome));
+        const nextTab = (state.activeTab ?? 'home') as MainTab;
+        const nextCat = (state.selectedCategory ?? null) as CategoryId | null;
+        if (
+          nextTab === 'home' &&
+          nextCat === null &&
+          current.activeTab === 'home' &&
+          current.selectedCategory === null &&
+          !current.showWelcome
+        ) {
+          setShowWelcome(true);
+          window.history.pushState(
+            { guestCo: true, activeTab: 'home', selectedCategory: null },
+            ''
+          );
+          return;
+        }
+        setActiveTab(nextTab);
+        setSelectedCategory(nextCat);
+        setShowWelcome(false);
         return;
       }
 
@@ -190,20 +204,20 @@ export function App() {
       if (current.selectedCategory) {
         setSelectedCategory(null);
         window.history.pushState(
-          { guestCo: true, activeTab: current.activeTab, selectedCategory: null, showWelcome: false },
+          { guestCo: true, activeTab: current.activeTab, selectedCategory: null },
           ''
         );
       } else if (current.activeTab !== 'home') {
         setActiveTab('home');
         setSelectedCategory(null);
         window.history.pushState(
-          { guestCo: true, activeTab: 'home', selectedCategory: null, showWelcome: false },
+          { guestCo: true, activeTab: 'home', selectedCategory: null },
           ''
         );
       } else if (!current.showWelcome) {
         setShowWelcome(true);
         window.history.pushState(
-          { guestCo: true, activeTab: 'home', selectedCategory: null, showWelcome: true },
+          { guestCo: true, activeTab: 'home', selectedCategory: null },
           ''
         );
       }
@@ -224,16 +238,15 @@ export function App() {
       prev &&
       prev.guestCo &&
       prev.activeTab === activeTab &&
-      prev.selectedCategory === selectedCategory &&
-      prev.showWelcome === showWelcome
+      prev.selectedCategory === selectedCategory
     ) {
       return;
     }
     window.history.pushState(
-      { guestCo: true, activeTab, selectedCategory, showWelcome },
+      { guestCo: true, activeTab, selectedCategory },
       ''
     );
-  }, [activeTab, selectedCategory, showWelcome]);
+  }, [activeTab, selectedCategory]);
 
   const requireVerified = (action: () => void) => {
     if (session.verified) {
