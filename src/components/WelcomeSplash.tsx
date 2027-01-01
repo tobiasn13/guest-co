@@ -50,6 +50,8 @@ export const WelcomeSplash: React.FC<WelcomeSplashProps> = ({
   const [dragY, setDragY] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const startYRef = useRef<number | null>(null);
+  const dragYRef = useRef(0);
+  const startTimeRef = useRef(0);
 
   useEffect(() => {
     const update = () => {
@@ -63,25 +65,33 @@ export const WelcomeSplash: React.FC<WelcomeSplashProps> = ({
 
   const firstName = guestName.trim().split(' ')[0] || 'Toby';
 
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if ((e.target as HTMLElement).closest('button')) return;
-    startYRef.current = e.clientY;
+  const startDrag = (clientY: number) => {
+    startYRef.current = clientY;
+    startTimeRef.current = performance.now();
+    dragYRef.current = 0;
+    setIsDragging(true);
   };
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+  const moveDrag = (clientY: number) => {
     if (startYRef.current === null) return;
-    const delta = e.clientY - startYRef.current;
-    if (delta < -8) {
-      setIsDragging(true);
+    const delta = clientY - startYRef.current;
+    if (delta < 0) {
+      dragYRef.current = delta;
       setDragY(delta);
     }
   };
 
-  const handlePointerUp = () => {
-    if (dragY < -70) {
+  const endDrag = () => {
+    if (startYRef.current === null) return;
+    const delta = dragYRef.current;
+    const elapsed = Math.max(1, performance.now() - startTimeRef.current);
+    const velocity = Math.abs(delta) / elapsed; // px/ms
+
+    if (delta < -65 || (delta < -25 && velocity > 0.35)) {
       onDismiss();
     }
     startYRef.current = null;
+    dragYRef.current = 0;
     setIsDragging(false);
     setDragY(0);
   };
@@ -97,10 +107,30 @@ export const WelcomeSplash: React.FC<WelcomeSplashProps> = ({
 
   return (
     <div
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={handlePointerUp}
-      onPointerCancel={handlePointerUp}
+      onTouchStart={(e) => {
+        if (e.touches[0]) startDrag(e.touches[0].clientY);
+      }}
+      onTouchMove={(e) => {
+        if (e.touches[0]) moveDrag(e.touches[0].clientY);
+      }}
+      onTouchEnd={endDrag}
+      onTouchCancel={endDrag}
+      onPointerDown={(e) => {
+        if (e.pointerType === 'touch') return;
+        startDrag(e.clientY);
+      }}
+      onPointerMove={(e) => {
+        if (e.pointerType === 'touch') return;
+        moveDrag(e.clientY);
+      }}
+      onPointerUp={(e) => {
+        if (e.pointerType === 'touch') return;
+        endDrag();
+      }}
+      onPointerCancel={(e) => {
+        if (e.pointerType === 'touch') return;
+        endDrag();
+      }}
       onWheel={handleWheel}
       style={{
         transform: visible
@@ -110,7 +140,7 @@ export const WelcomeSplash: React.FC<WelcomeSplashProps> = ({
           ? 'none'
           : 'transform 460ms cubic-bezier(0.22, 1, 0.36, 1), opacity 340ms ease',
       }}
-      className={`absolute inset-0 z-30 flex flex-col justify-between px-7 py-10 bg-[#10100F] text-white select-none overflow-hidden ${
+      className={`absolute inset-0 z-30 flex flex-col justify-between px-7 py-10 bg-[#10100F] text-white select-none touch-none overflow-hidden ${
         visible ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
       }`}
     >
@@ -185,16 +215,12 @@ export const WelcomeSplash: React.FC<WelcomeSplashProps> = ({
         </div>
       </div>
 
-      {/* Bottom Slide CTA */}
-      <div className="relative flex flex-col items-center gap-3 pt-4">
-        <button
-          onClick={onDismiss}
-          className="group inline-flex items-center gap-2 rounded-full bg-white text-[#10100F] px-6 py-3 text-xs font-semibold tracking-wide hover:bg-[#EDE9E0] transition-colors cursor-pointer"
-        >
-          <span>{lang === 'id' ? 'Geser ke atas' : 'Slide to explore'}</span>
-          <ChevronUp className="w-4 h-4 transition-transform group-hover:-translate-y-0.5" />
-        </button>
-        <div className="w-12 h-1 rounded-full bg-white/25" />
+      {/* Minimalist Swipe-Up Thin Animated Arrow Indicator */}
+      <div className="relative flex flex-col items-center gap-1.5 pt-4 pb-2 pointer-events-none">
+        <ChevronUp className="w-6 h-6 text-white/85 stroke-[1.25] animate-slide-hint" />
+        <span className="text-[10px] font-extralight uppercase tracking-[0.26em] text-white/60">
+          {lang === 'id' ? 'Geser ke atas' : 'Slide up'}
+        </span>
       </div>
     </div>
   );
