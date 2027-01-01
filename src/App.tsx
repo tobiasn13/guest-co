@@ -35,9 +35,11 @@ import { ServicesView } from './components/ServicesView';
 import { OrdersView } from './components/OrdersView';
 import { InfoView } from './components/InfoView';
 import { StaffAdminPanel } from './components/StaffAdminPanel';
+import { WelcomeSplash } from './components/WelcomeSplash';
 
 export function App() {
-  const [lang, setLang] = useState<Language>('id');
+  const [lang, setLang] = useState<Language>('en');
+  const [showWelcome, setShowWelcome] = useState(true);
   const [activeTab, setActiveTab] = useState<MainTab>('home');
   const [selectedCategory, setSelectedCategory] = useState<CategoryId | null>(null);
 
@@ -54,7 +56,7 @@ export function App() {
   const [breakfastHours, setBreakfastHours] = useState(PROPERTY_INFO.defaultBreakfastHours);
   const [orders, setOrders] = useState<OrderTicket[]>(INITIAL_ORDERS);
   const [bookings, setBookings] = useState<SpaBooking[]>(INITIAL_BOOKINGS);
-  const [ticketSeq, setTicketSeq] = useState(1042);
+  const [ticketSeq, setTicketSeq] = useState(1209);
   const [bookingSeq, setBookingSeq] = useState(201);
 
   const [showStaffPanel, setShowStaffPanel] = useState(false);
@@ -67,7 +69,7 @@ export function App() {
     {
       id: 'welcome-1',
       sender: 'ai',
-      text: 'Halo, saya asisten digital Guest&Co. Saya dapat menjawab informasi hotel atau menyiapkan permintaan layanan kamar Anda.',
+      text: 'Hi Toby, welcome to The Heirloom Slipi. Ask me anything about dining, facilities, or request room service.',
       time: '09:00',
     },
   ]);
@@ -318,35 +320,48 @@ export function App() {
       />
 
       {/* Centered Mobile Guest App Viewport (360-430px) */}
-      <main className="flex-1 flex justify-center bg-white lg:bg-[#F7F7F7] h-full overflow-hidden">
-        <div className="w-full max-w-[430px] bg-white lg:border-x lg:border-neutral-200 flex flex-col h-full overflow-hidden relative">
+      <main className="flex-1 flex justify-center bg-white lg:bg-[#F3F2EE] h-full overflow-hidden">
+        <div className="w-full max-w-[430px] bg-white lg:border-x lg:border-neutral-200/70 flex flex-col h-full overflow-hidden relative">
+          {/* Full-screen Welcome Splash Slide (Hi, Toby!) */}
+          <WelcomeSplash
+            lang={lang}
+            guestName={session.guestName || PROPERTY_INFO.validStay.guestName}
+            visible={showWelcome}
+            onDismiss={() => setShowWelcome(false)}
+          />
+
           {/* Top Bar */}
-          <header className="shrink-0 z-20 bg-white/95 backdrop-blur-sm border-b border-neutral-200 px-5 py-3.5 flex items-center justify-between">
+          <header className="shrink-0 z-20 bg-white/95 backdrop-blur-md border-b border-neutral-100 px-5 py-3.5 flex items-center justify-between">
             <button
               onClick={() => {
-                setActiveTab('home');
-                setSelectedCategory(null);
+                if (activeTab === 'home' && !selectedCategory) {
+                  setShowWelcome(true);
+                } else {
+                  setActiveTab('home');
+                  setSelectedCategory(null);
+                }
               }}
-              className="font-editorial text-2xl text-black tracking-tight cursor-pointer"
+              className="text-[17px] tracking-[-0.03em] text-[#141413] cursor-pointer"
             >
-              {PROPERTY_INFO.name}
+              <span className="font-extralight">The </span>
+              <span className="font-bold">Heirloom</span>
             </button>
 
             <div className="flex items-center gap-2">
               {/* Language Toggle */}
-              <div className="inline-flex border border-neutral-200 text-[11px] font-semibold">
+              <div className="inline-flex rounded-full bg-[#F5F4F0] p-0.5 text-[10px] font-semibold">
                 <button
                   onClick={() => setLang('id')}
-                  className={`px-2 py-1 cursor-pointer ${
-                    lang === 'id' ? 'bg-black text-white' : 'text-neutral-500 hover:text-black'
+                  className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
+                    lang === 'id' ? 'bg-[#141413] text-white' : 'text-neutral-500 hover:text-black'
                   }`}
                 >
                   ID
                 </button>
                 <button
                   onClick={() => setLang('en')}
-                  className={`px-2 py-1 cursor-pointer ${
-                    lang === 'en' ? 'bg-black text-white' : 'text-neutral-500 hover:text-black'
+                  className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
+                    lang === 'en' ? 'bg-[#141413] text-white' : 'text-neutral-500 hover:text-black'
                   }`}
                 >
                   EN
@@ -356,10 +371,10 @@ export function App() {
               {/* Mobile Staff Toggle */}
               <button
                 onClick={() => setShowStaffPanel((s) => !s)}
-                className="lg:hidden p-1.5 border border-neutral-200 text-neutral-700 hover:border-black cursor-pointer"
+                className="lg:hidden p-2 rounded-full bg-[#F5F4F0] text-neutral-700 hover:bg-[#EAE7E0] cursor-pointer"
                 aria-label="Toggle Staff Queue"
               >
-                <SlidersHorizontal className="w-4 h-4" />
+                <SlidersHorizontal className="w-3.5 h-3.5" />
               </button>
             </div>
           </header>
@@ -466,8 +481,8 @@ export function App() {
             )}
           </div>
 
-          {/* Sticky Bottom Navigation (5 Tabs) */}
-          <nav className="shrink-0 z-20 bg-white border-t border-neutral-200 grid grid-cols-5">
+          {/* Fixed Bottom Navigation (5 Tabs) */}
+          <nav className="shrink-0 z-20 bg-white/95 backdrop-blur-md border-t border-neutral-100 grid grid-cols-5">
             {navItems.map((nav) => {
               const isActive = activeTab === nav.id;
               return (
@@ -478,21 +493,21 @@ export function App() {
                     if (nav.id !== 'services') setSelectedCategory(null);
                   }}
                   className={`relative py-2.5 flex flex-col items-center justify-center gap-1 transition-colors cursor-pointer ${
-                    isActive ? 'text-black' : 'text-neutral-400 hover:text-neutral-700'
+                    isActive ? 'text-[#141413]' : 'text-neutral-400 hover:text-neutral-700'
                   }`}
                 >
                   {isActive && (
-                    <span className="absolute top-0 left-1/2 -translate-x-1/2 w-6 h-[2px] bg-black" />
+                    <span className="absolute top-0 left-1/2 -translate-x-1/2 w-5 h-[2px] rounded-full bg-[#141413]" />
                   )}
                   <div className="relative">
                     {nav.icon}
                     {nav.id === 'orders' && activeTicketCount > 0 && session.verified && (
-                      <span className="absolute -top-1 -right-2 bg-black text-white text-[9px] font-bold w-3.5 h-3.5 flex items-center justify-center tabular-nums">
+                      <span className="absolute -top-1 -right-2 bg-[#141413] text-white text-[9px] font-bold w-3.5 h-3.5 rounded-full flex items-center justify-center tabular-nums">
                         {activeTicketCount}
                       </span>
                     )}
                   </div>
-                  <span className="text-[10px] font-medium tracking-wide">
+                  <span className={`text-[10px] tracking-wide ${isActive ? 'font-semibold' : 'font-light'}`}>
                     {t(nav.label, lang)}
                   </span>
                 </button>

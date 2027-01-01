@@ -1,25 +1,18 @@
 import type { Metadata } from 'next';
-import { Instrument_Serif, Plus_Jakarta_Sans } from 'next/font/google';
+import { Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+  weight: ['200', '300', '400', '500', '600', '700', '800'],
   variable: '--font-jakarta',
-});
-
-const instrumentSerif = Instrument_Serif({
-  subsets: ['latin'],
-  weight: '400',
-  style: ['normal', 'italic'],
-  variable: '--font-instrument',
 });
 
 const basePath = process.env.GITHUB_ACTIONS === 'true' ? '/guest-co' : '';
 
 export const metadata: Metadata = {
-  title: 'Guest&Co — Digital Guest Experience',
-  description: 'Minimalist modern digital guest service & concierge web app.',
+  title: 'The Heirloom Slipi — Guest Experience',
+  description: 'Digital guest concierge & services for The Heirloom Slipi, Jakarta Barat.',
   icons: {
     icon: `${basePath}/favicon.svg`,
   },
@@ -31,8 +24,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" className={`${plusJakarta.variable} ${instrumentSerif.variable}`}>
-      <body className="bg-white text-[#0A0A0A] antialiased selection:bg-[#0A0A0A] selection:text-white">
+    <html lang="en" className={plusJakarta.variable}>
+      <body className="bg-[#F6F5F2] text-[#111110] antialiased selection:bg-[#111110] selection:text-white">
         {children}
       </body>
     </html>

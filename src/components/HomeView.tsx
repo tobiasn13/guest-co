@@ -1,16 +1,20 @@
-import React, { useMemo, useState } from 'react';
+'use client';
+
+import React, { useMemo, useRef, useState } from 'react';
 import {
   Search,
-  UtensilsCrossed,
-  MessageSquare,
   Wifi,
-  Clock,
+  Coffee,
   ArrowUpRight,
   MapPin,
-  Phone,
+  Check,
+  Copy,
+  Compass,
+  Waves,
+  CarFront,
   Sparkles,
-  CheckCircle2,
   Lock,
+  CheckCircle2,
 } from 'lucide-react';
 import type {
   CategoryId,
@@ -47,7 +51,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
   onOpenVerify,
 }) => {
   const [query, setQuery] = useState('');
-  const [guideClicks, setGuideClicks] = useState<Record<string, number>>({});
+  const [copiedWifi, setCopiedWifi] = useState(false);
+  const [activeSlide, setActiveSlide] = useState(0);
+  const carouselRef = useRef<HTMLDivElement>(null);
 
   const searchResults = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -64,302 +70,429 @@ export const HomeView: React.FC<HomeViewProps> = ({
     });
   }, [query, items]);
 
-  const handleGuideClick = (guide: LocalGuideItem) => {
-    setGuideClicks((prev) => ({
-      ...prev,
-      [guide.id]: (prev[guide.id] ?? guide.clicks) + 1,
-    }));
+  const handleCopyWifi = async () => {
+    try {
+      await navigator.clipboard.writeText(PROPERTY_INFO.wifiPass);
+    } catch {
+      // Fallback ignored in restricted clipboard contexts
+    }
+    setCopiedWifi(true);
+    setTimeout(() => setCopiedWifi(false), 1800);
   };
 
+  const handleCarouselScroll = () => {
+    const el = carouselRef.current;
+    if (!el) return;
+    const width = el.clientWidth * 0.86;
+    if (width <= 0) return;
+    const idx = Math.round(el.scrollLeft / width);
+    setActiveSlide(Math.max(0, Math.min(PROMOTIONS.length - 1, idx)));
+  };
+
+  const slideStyles = [
+    'bg-[#171614] text-white',
+    'bg-[#2C2620] text-[#FBF8F3]',
+    'bg-[#EFECE6] text-[#141413]',
+  ];
+
+  const slideAccents = [
+    'text-[#D6C3A1]',
+    'text-[#E3CFA9]',
+    'text-[#6E6557]',
+  ];
+
+  const quickShortcuts: {
+    id: string;
+    title: string;
+    subtitle: { id: string; en: string };
+    badge?: string;
+    icon?: React.ReactNode;
+    accentClass: string;
+    onClick: () => void;
+  }[] = [
+    {
+      id: 'le-piatto',
+      title: 'Le Piatto',
+      subtitle: { id: 'Resto', en: 'Dining' },
+      badge: 'LP',
+      accentClass: 'bg-[#141413] text-white',
+      onClick: () => onOpenCategory('dining'),
+    },
+    {
+      id: 'kong-zi',
+      title: 'Kong Zi',
+      subtitle: { id: 'Kafe & Teh', en: 'Cafe & Tea' },
+      badge: 'KZ',
+      accentClass: 'bg-[#ECE7DD] text-[#2A241C]',
+      onClick: () => onOpenCategory('dining'),
+    },
+    {
+      id: 'founders',
+      title: "Founders'",
+      subtitle: { id: 'Bar', en: 'Bar' },
+      badge: 'FC',
+      accentClass: 'bg-[#2E2620] text-[#E6D3B1]',
+      onClick: () => onNavigateTab('info'),
+    },
+    {
+      id: 'around',
+      title: 'Around',
+      subtitle: { id: 'Eksplor', en: 'Explore' },
+      icon: <Compass className="w-[18px] h-[18px] stroke-[1.6]" />,
+      accentClass: 'bg-[#F4F2EE] text-[#141413]',
+      onClick: () => {
+        document.getElementById('whats-around')?.scrollIntoView({ behavior: 'smooth' });
+      },
+    },
+    {
+      id: 'facilities',
+      title: 'Facilities',
+      subtitle: { id: 'Fasilitas', en: 'Amenities' },
+      icon: <Waves className="w-[18px] h-[18px] stroke-[1.6]" />,
+      accentClass: 'bg-[#F4F2EE] text-[#141413]',
+      onClick: () => onNavigateTab('info'),
+    },
+    {
+      id: 'transport',
+      title: 'Transport',
+      subtitle: { id: 'Akses', en: 'Transfer' },
+      icon: <CarFront className="w-[18px] h-[18px] stroke-[1.6]" />,
+      accentClass: 'bg-[#F4F2EE] text-[#141413]',
+      onClick: () => onOpenCategory('transport'),
+    },
+  ];
+
   return (
-    <div className="space-y-7 pb-6">
-      {/* Editorial Hero Greeting */}
-      <section className="space-y-2 pt-1">
+    <div className="space-y-8 pb-4">
+      {/* 1. Top Section: How can we help you? */}
+      <section className="space-y-4 pt-1">
         <div className="flex items-center justify-between">
-          <span className="text-[11px] uppercase tracking-[0.18em] text-neutral-500 font-medium">
-            {PROPERTY_INFO.subtitle[lang]}
+          <span className="text-[11px] font-medium tracking-[0.06em] text-neutral-400">
+            {PROPERTY_INFO.locationLabel}
           </span>
           {session.verified ? (
-            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-black bg-neutral-100 px-2 py-0.5">
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#141413] text-white px-2.5 py-1 text-[10px] font-medium">
               <CheckCircle2 className="w-3 h-3" />
-              {lang === 'id' ? `Kamar ${session.room}` : `Room ${session.room}`}
+              Suite {session.room}
             </span>
           ) : (
             <button
               onClick={onOpenVerify}
-              className="inline-flex items-center gap-1 text-[11px] font-medium text-neutral-600 hover:text-black border border-neutral-200 px-2 py-0.5 cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-full bg-[#F3F1ED] hover:bg-[#E7E3DC] text-[#141413] px-2.5 py-1 text-[10px] font-medium transition-colors cursor-pointer"
             >
-              <Lock className="w-3 h-3" />
-              {lang === 'id' ? 'Verifikasi Kamar' : 'Verify Room'}
+              <Lock className="w-2.5 h-2.5" />
+              {lang === 'id' ? `Suite ${PROPERTY_INFO.validStay.room}` : `Verify Suite`}
             </button>
           )}
         </div>
 
-        <h1 className="font-editorial text-[34px] leading-[1.08] text-black">
-          {session.verified ? (
-            <>
-              {lang === 'id' ? 'Selamat datang,' : 'Welcome back,'}{' '}
-              <span className="italic">{session.guestName.split(' ')[0]}</span>.
-            </>
-          ) : (
-            <>
-              {lang === 'id' ? 'Layanan tamu,' : 'Guest services,'}{' '}
-              <span className="italic">{lang === 'id' ? 'tanpa jeda.' : 'effortless.'}</span>
-            </>
-          )}
+        <h1 className="text-[32px] leading-[1.08] tracking-[-0.035em] text-[#141413]">
+          <span className="font-extralight block">
+            {lang === 'id' ? 'Ada yang bisa' : 'How can we'}
+          </span>
+          <span className="font-bold">
+            {lang === 'id' ? 'kami bantu?' : 'help you with?'}
+          </span>
         </h1>
-      </section>
 
-      {/* Bilingual Search Bar (G03) */}
-      <section className="relative">
-        <div className="flex items-center border border-neutral-300 focus-within:border-black bg-white px-3.5 py-2.5 transition-colors">
-          <Search className="w-4 h-4 text-neutral-400 shrink-0 mr-2.5" />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={
-              lang === 'id'
-                ? 'Cari "handuk", "towel", "gudeg", "spa"...'
-                : 'Search "towel", "handuk", "coffee", "spa"...'
-            }
-            className="w-full text-sm text-black placeholder:text-neutral-400 focus:outline-none bg-transparent"
-          />
-          {query && (
-            <button
-              onClick={() => setQuery('')}
-              className="text-[11px] text-neutral-400 hover:text-black ml-2 cursor-pointer"
-            >
-              {lang === 'id' ? 'Hapus' : 'Clear'}
-            </button>
-          )}
-        </div>
-
-        {query.trim() !== '' && (
-          <div className="mt-2 border border-neutral-200 bg-white divide-y divide-neutral-100">
-            {searchResults.length > 0 ? (
-              searchResults.slice(0, 5).map((item) => (
-                <button
-                  key={item.id}
-                  onClick={() => {
-                    setQuery('');
-                    onSelectServiceItem(item);
-                  }}
-                  className="w-full flex items-center justify-between px-3.5 py-3 text-left hover:bg-neutral-50 transition-colors cursor-pointer"
-                >
-                  <div>
-                    <p className="text-sm font-medium text-black">
-                      {t(item.title, lang)}
-                    </p>
-                    <p className="text-xs text-neutral-500 line-clamp-1">
-                      {t(item.description, lang)}
-                    </p>
-                  </div>
-                  <div className="text-right shrink-0 ml-3">
-                    {!item.available ? (
-                      <span className="text-[10px] uppercase tracking-wider px-1.5 py-0.5 bg-neutral-100 text-neutral-500">
-                        {lang === 'id' ? 'Habis' : 'Sold Out'}
-                      </span>
-                    ) : item.price === null ? (
-                      <span className="text-[11px] text-neutral-500">
-                        {lang === 'id' ? 'Tanya staf' : 'Ask staff'}
-                      </span>
-                    ) : item.price === 0 ? (
-                      <span className="text-[11px] text-neutral-500">
-                        {lang === 'id' ? 'Gratis' : 'Complimentary'}
-                      </span>
-                    ) : (
-                      <span className="text-xs font-medium tabular-nums">
-                        {formatIDR(item.price)}
-                        {item.isPlusPlus ? '++' : ''}
-                      </span>
-                    )}
-                  </div>
-                </button>
-              ))
-            ) : (
-              <div className="p-4 space-y-2.5">
-                <p className="text-xs text-neutral-500">
-                  {lang === 'id'
-                    ? `Tidak ditemukan layanan untuk "${query}".`
-                    : `No service matched "${query}".`}
-                </p>
-                <button
-                  onClick={() => onOpenConciergeWithPrompt(query)}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-black underline underline-offset-4 cursor-pointer"
-                >
-                  <Sparkles className="w-3.5 h-3.5" />
-                  {lang === 'id'
-                    ? `Tanya Concierge tentang "${query}"`
-                    : `Ask Concierge about "${query}"`}
-                </button>
-              </div>
+        {/* Soft Pill Search Bar */}
+        <div className="relative">
+          <div className="flex items-center rounded-full bg-[#F5F4F0] border border-transparent focus-within:border-[#141413]/20 focus-within:bg-white px-4 py-3 transition-all">
+            <Search className="w-4 h-4 text-neutral-400 shrink-0 mr-3 stroke-[1.75]" />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={
+                lang === 'id'
+                  ? 'Cari handuk, spa, pasta, bandara...'
+                  : 'Search towels, spa, dining, airport...'
+              }
+              className="w-full text-[13px] font-light text-[#141413] placeholder:text-neutral-400 focus:outline-none bg-transparent"
+            />
+            {query && (
+              <button
+                onClick={() => setQuery('')}
+                className="text-[11px] font-medium text-neutral-400 hover:text-black ml-2 cursor-pointer"
+              >
+                Clear
+              </button>
             )}
           </div>
-        )}
-      </section>
 
-      {/* Primary Quick Shortcuts */}
-      <section className="grid grid-cols-2 gap-3">
-        <button
-          onClick={() => onOpenCategory('dining')}
-          className="group border border-black bg-black text-white p-4 text-left flex flex-col justify-between min-h-[104px] hover:bg-neutral-900 transition-colors cursor-pointer"
-        >
-          <div className="flex items-center justify-between w-full">
-            <UtensilsCrossed className="w-4 h-4 text-white/80" />
-            <ArrowUpRight className="w-4 h-4 text-white/60 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-          </div>
-          <div>
-            <p className="font-editorial text-xl leading-tight">
-              {lang === 'id' ? 'Pesan Makanan' : 'Order Dining'}
-            </p>
-            <p className="text-[11px] text-white/70 mt-0.5">
-              {lang === 'id' ? 'Antar langsung ke kamar' : 'Delivered to your room'}
-            </p>
-          </div>
-        </button>
-
-        <button
-          onClick={() => onNavigateTab('concierge')}
-          className="group border border-neutral-200 bg-white text-black p-4 text-left flex flex-col justify-between min-h-[104px] hover:border-black transition-colors cursor-pointer"
-        >
-          <div className="flex items-center justify-between w-full">
-            <MessageSquare className="w-4 h-4 text-neutral-700" />
-            <ArrowUpRight className="w-4 h-4 text-neutral-400 group-hover:text-black transition-colors" />
-          </div>
-          <div>
-            <p className="font-editorial text-xl leading-tight">
-              {lang === 'id' ? 'Chat Concierge' : 'AI Concierge'}
-            </p>
-            <p className="text-[11px] text-neutral-500 mt-0.5">
-              {lang === 'id' ? 'AI & staf 24 jam' : 'AI & 24/7 Front Office'}
-            </p>
-          </div>
-        </button>
-      </section>
-
-      {/* Room & Stay Essentials Card */}
-      <section className="border border-neutral-200 bg-[#FAFAFA] p-4 space-y-3">
-        <div className="flex items-center justify-between border-b border-neutral-200 pb-2.5">
-          <span className="text-[11px] uppercase tracking-[0.15em] font-semibold text-neutral-500">
-            {lang === 'id' ? 'Informasi Kamar' : 'Room Essentials'}
-          </span>
-          <button
-            onClick={() => onNavigateTab('info')}
-            className="text-[11px] font-medium text-black underline underline-offset-2 cursor-pointer"
-          >
-            {lang === 'id' ? 'Direktori' : 'Directory'}
-          </button>
-        </div>
-
-        <div className="grid grid-cols-2 gap-4 text-xs">
-          <div className="space-y-1">
-            <div className="flex items-center gap-1.5 text-neutral-500">
-              <Wifi className="w-3.5 h-3.5" />
-              <span>Wi-Fi</span>
+          {query.trim() && (
+            <div className="mt-2 rounded-2xl border border-neutral-200/80 bg-white shadow-sm overflow-hidden divide-y divide-neutral-100">
+              {searchResults.length > 0 ? (
+                searchResults.map((item) => (
+                  <button
+                    key={item.id}
+                    onClick={() => onSelectServiceItem(item)}
+                    className="w-full text-left px-4 py-3 hover:bg-[#F7F6F2] flex items-center justify-between gap-3 transition-colors cursor-pointer"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-[13px] font-semibold text-[#141413] truncate">
+                        {t(item.title, lang)}
+                      </p>
+                      <p className="text-[11px] font-light text-neutral-500 truncate mt-0.5">
+                        {t(item.description, lang)}
+                      </p>
+                    </div>
+                    <div className="shrink-0 text-right">
+                      <span className="text-[11px] font-semibold tabular-nums text-[#141413]">
+                        {item.price === null
+                          ? lang === 'id'
+                            ? 'Tanya staf'
+                            : 'Ask staff'
+                          : item.price === 0
+                            ? lang === 'id'
+                              ? 'Gratis'
+                              : 'Complimentary'
+                            : `${formatIDR(item.price)}${item.isPlusPlus ? '++' : ''}`}
+                      </span>
+                    </div>
+                  </button>
+                ))
+              ) : (
+                <div className="p-4 flex items-center justify-between gap-3">
+                  <p className="text-xs font-light text-neutral-500">
+                    {lang === 'id' ? 'Tidak ditemukan.' : 'No matching item.'}
+                  </p>
+                  <button
+                    onClick={() => onOpenConciergeWithPrompt(query.trim())}
+                    className="text-[11px] font-semibold text-[#141413] inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <Sparkles className="w-3 h-3" />
+                    {lang === 'id' ? 'Tanya Concierge' : 'Ask Concierge'}
+                  </button>
+                </div>
+              )}
             </div>
-            <p className="font-semibold text-black">{PROPERTY_INFO.wifiName}</p>
-            <p className="text-[11px] text-neutral-500 tabular-nums">
-              Pass: {PROPERTY_INFO.wifiPass}
-            </p>
-          </div>
-
-          <div className="space-y-1">
-            <div className="flex items-center gap-1.5 text-neutral-500">
-              <Clock className="w-3.5 h-3.5" />
-              <span>{lang === 'id' ? 'Sarapan' : 'Breakfast'}</span>
-            </div>
-            <p className="font-semibold text-black tabular-nums">{breakfastHours}</p>
-            <p className="text-[11px] text-neutral-500">
-              Check-out {PROPERTY_INFO.checkOutTime}
-            </p>
-          </div>
+          )}
         </div>
       </section>
 
-      {/* P1 Promotions */}
+      {/* 2. Banner Ads Carousel (Offers) */}
       <section className="space-y-3">
-        <div className="flex items-baseline justify-between">
-          <h2 className="font-editorial text-2xl text-black">
-            {lang === 'id' ? 'Penawaran Pilihan' : 'Curated Offers'}
-          </h2>
-          <span className="text-[11px] uppercase tracking-[0.14em] text-neutral-400">
-            2027
-          </span>
-        </div>
-
-        <div className="space-y-2.5">
-          {PROMOTIONS.map((promo) => (
-            <div
+        <div
+          ref={carouselRef}
+          onScroll={handleCarouselScroll}
+          className="flex gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar -mx-5 px-5"
+        >
+          {PROMOTIONS.map((promo, idx) => (
+            <button
               key={promo.id}
               onClick={() =>
                 promo.actionType === 'spa'
-                  ? onOpenCategory('spa')
-                  : onOpenCategory('front_office')
+                  ? onOpenCategory('dining')
+                  : onNavigateTab('concierge')
               }
-              className="border border-neutral-200 bg-white p-4 hover:border-black transition-colors cursor-pointer space-y-2"
+              className={`snap-start shrink-0 w-[86%] rounded-3xl p-5 text-left flex flex-col justify-between min-h-[162px] relative overflow-hidden cursor-pointer transition-transform active:scale-[0.985] ${
+                slideStyles[idx % slideStyles.length]
+              }`}
             >
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] uppercase tracking-[0.16em] font-semibold px-2 py-0.5 bg-neutral-100 text-black">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-10 -bottom-10 w-36 h-36 rounded-full bg-white/[0.06] blur-2xl"
+              />
+
+              <div className="flex items-center justify-between gap-2 relative">
+                <span
+                  className={`text-[10px] font-semibold tracking-[0.2em] ${
+                    slideAccents[idx % slideAccents.length]
+                  }`}
+                >
                   {t(promo.badge, lang)}
                 </span>
-                {promo.priceLabel && (
-                  <span className="text-xs font-semibold tabular-nums text-black">
-                    {promo.priceLabel}
-                  </span>
-                )}
+                <ArrowUpRight className="w-4 h-4 opacity-70" />
               </div>
-              <div>
-                <h3 className="text-sm font-semibold text-black">
-                  {t(promo.title, lang)}
-                </h3>
-                <p className="text-xs text-neutral-500 mt-0.5">
+
+              <div className="space-y-1.5 relative mt-5">
+                <h2 className="text-[22px] leading-[1.12] tracking-[-0.03em]">
+                  <span className="font-bold">{t(promo.title, lang)}</span>
+                </h2>
+                <p className="text-[12px] font-light opacity-75 leading-relaxed max-w-[260px]">
                   {t(promo.subtitle, lang)}
                 </p>
               </div>
-            </div>
+
+              <div className="flex items-center justify-between pt-4 relative text-[11px]">
+                <span className="font-semibold tabular-nums">
+                  {promo.priceLabel}
+                </span>
+                <span className="font-light opacity-60">{promo.validUntil}</span>
+              </div>
+            </button>
+          ))}
+        </div>
+
+        {/* Carousel dots */}
+        <div className="flex items-center gap-1.5">
+          {PROMOTIONS.map((p, idx) => (
+            <span
+              key={p.id}
+              className={`h-1 rounded-full transition-all duration-300 ${
+                activeSlide === idx ? 'w-5 bg-[#141413]' : 'w-1.5 bg-neutral-300'
+              }`}
+            />
           ))}
         </div>
       </section>
 
-      {/* P1 Local Guide */}
-      <section className="space-y-3">
+      {/* 3. Icon Shortcuts: Resto, Cafe, Bar, Around, Facilities, Transport */}
+      <section className="space-y-3.5">
         <div className="flex items-baseline justify-between">
-          <h2 className="font-editorial text-2xl text-black">
-            {lang === 'id' ? 'Panduan Sekitar' : 'Local Guide'}
+          <h2 className="text-[18px] tracking-[-0.025em] text-[#141413]">
+            <span className="font-extralight">{lang === 'id' ? 'Akses ' : 'Explore '}</span>
+            <span className="font-bold">{lang === 'id' ? 'The Heirloom' : 'The Heirloom'}</span>
           </h2>
-          <span className="text-[11px] text-neutral-400">
-            {lang === 'id' ? 'Rekomendasi properti' : 'Property picks'}
+          <button
+            onClick={() => onNavigateTab('services')}
+            className="text-[11px] font-medium text-neutral-400 hover:text-[#141413] cursor-pointer"
+          >
+            {lang === 'id' ? 'Semua' : 'See all'}
+          </button>
+        </div>
+
+        <div className="grid grid-cols-3 gap-2.5">
+          {quickShortcuts.map((sc) => (
+            <button
+              key={sc.id}
+              onClick={sc.onClick}
+              className="group flex flex-col items-center gap-2 rounded-2xl bg-[#FAF9F7] hover:bg-[#F1EFEA] border border-neutral-200/60 py-4 px-2 transition-colors cursor-pointer"
+            >
+              <div
+                className={`w-11 h-11 rounded-2xl flex items-center justify-center transition-transform group-hover:scale-105 ${sc.accentClass}`}
+              >
+                {sc.badge ? (
+                  <span className="text-[13px] font-bold tracking-[0.06em]">
+                    {sc.badge}
+                  </span>
+                ) : (
+                  sc.icon
+                )}
+              </div>
+              <div className="text-center leading-tight">
+                <p className="text-[12px] font-semibold text-[#141413]">{sc.title}</p>
+                <p className="text-[10px] font-light text-neutral-400 mt-0.5">
+                  {t(sc.subtitle, lang)}
+                </p>
+              </div>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* 4. Wi-Fi & Breakfast Card */}
+      <section className="rounded-3xl bg-[#F6F4EF] border border-neutral-200/70 p-5 space-y-4">
+        <div className="flex items-center justify-between">
+          <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-neutral-500">
+            {lang === 'id' ? 'Info Menginap' : 'Stay Essentials'}
+          </span>
+          <button
+            onClick={() => onNavigateTab('info')}
+            className="text-[11px] font-medium text-[#141413] hover:opacity-70 inline-flex items-center gap-0.5 cursor-pointer"
+          >
+            {lang === 'id' ? 'Detail' : 'Details'}
+            <ArrowUpRight className="w-3 h-3" />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3.5">
+          {/* Wi-Fi row */}
+          <div className="flex items-center justify-between gap-3 bg-white rounded-2xl px-4 py-3.5 border border-neutral-200/60">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-[#F4F2EE] flex items-center justify-center shrink-0">
+                <Wifi className="w-4 h-4 text-[#141413] stroke-[1.6]" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-[11px] font-light text-neutral-400">Wi-Fi</p>
+                <p className="text-[13px] font-bold text-[#141413] truncate">
+                  {PROPERTY_INFO.wifiName}
+                </p>
+                <p className="text-[11px] font-light text-neutral-500 tabular-nums">
+                  {PROPERTY_INFO.wifiPass}
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={handleCopyWifi}
+              className="shrink-0 inline-flex items-center gap-1 rounded-full bg-[#141413] text-white px-3 py-1.5 text-[10px] font-medium hover:bg-neutral-800 transition-colors cursor-pointer"
+            >
+              {copiedWifi ? (
+                <>
+                  <Check className="w-3 h-3" />
+                  Copied
+                </>
+              ) : (
+                <>
+                  <Copy className="w-3 h-3" />
+                  Copy
+                </>
+              )}
+            </button>
+          </div>
+
+          {/* Breakfast row */}
+          <div className="flex items-center justify-between gap-3 bg-white rounded-2xl px-4 py-3.5 border border-neutral-200/60">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-[#F4F2EE] flex items-center justify-center shrink-0">
+                <Coffee className="w-4 h-4 text-[#141413] stroke-[1.6]" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-[11px] font-light text-neutral-400">
+                  {lang === 'id' ? 'Sarapan' : 'Breakfast'} · {PROPERTY_INFO.breakfastVenue}
+                </p>
+                <p className="text-[13px] font-bold text-[#141413] tabular-nums">
+                  {breakfastHours} WIB
+                </p>
+                <p className="text-[11px] font-light text-neutral-500">
+                  Check-out {PROPERTY_INFO.checkOutTime}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. What's Around (Museum, MRT, Attractions) */}
+      <section id="whats-around" className="space-y-3.5">
+        <div className="flex items-baseline justify-between">
+          <h2 className="text-[20px] tracking-[-0.03em] text-[#141413]">
+            <span className="font-extralight">{lang === 'id' ? 'Sekitar ' : "What's "}</span>
+            <span className="font-bold">{lang === 'id' ? 'Slipi' : 'around'}</span>
+          </h2>
+          <span className="text-[11px] font-light text-neutral-400">
+            Jakarta Barat
           </span>
         </div>
 
-        <div className="divide-y divide-neutral-200 border border-neutral-200 bg-white">
-          {LOCAL_GUIDE.map((item) => (
-            <div key={item.id} className="p-4 space-y-1.5">
+        <div className="flex gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar -mx-5 px-5 pb-1">
+          {LOCAL_GUIDE.map((guide: LocalGuideItem) => (
+            <div
+              key={guide.id}
+              className="snap-start shrink-0 w-[216px] rounded-3xl bg-white border border-neutral-200/80 p-4 flex flex-col justify-between gap-4 hover:border-[#141413]/30 transition-colors"
+            >
               <div className="flex items-center justify-between">
-                <span className="text-[10px] uppercase tracking-[0.15em] text-neutral-500 font-semibold">
-                  {t(item.category, lang)}
+                <span className="rounded-full bg-[#F5F4F0] px-2.5 py-1 text-[10px] font-medium text-[#4A463F]">
+                  {t(guide.category, lang)}
                 </span>
-                <span className="text-[11px] text-neutral-500 flex items-center gap-1">
-                  <MapPin className="w-3 h-3" />
-                  {item.distance}
+                <span className="text-[10px] font-light text-neutral-400">
+                  {guide.distance}
                 </span>
               </div>
-              <h3 className="text-sm font-semibold text-black">{item.name}</h3>
-              <p className="text-xs text-neutral-500 leading-relaxed">
-                {t(item.description, lang)}
-              </p>
-              <div className="pt-1 flex items-center justify-between">
-                <button
-                  onClick={() => handleGuideClick(item)}
-                  className="inline-flex items-center gap-1 text-[11px] font-medium text-black underline underline-offset-2 cursor-pointer"
-                >
-                  <Phone className="w-3 h-3" />
-                  {item.contact}
-                </button>
-                <span className="text-[10px] text-neutral-400 tabular-nums">
-                  {guideClicks[item.id] ?? item.clicks} {lang === 'id' ? 'klik' : 'clicks'}
-                </span>
+
+              <div className="space-y-1">
+                <h3 className="text-[15px] font-bold tracking-[-0.02em] text-[#141413] leading-snug">
+                  {guide.name}
+                </h3>
+                <p className="text-[11px] font-light text-neutral-500 leading-relaxed line-clamp-2">
+                  {t(guide.description, lang)}
+                </p>
+              </div>
+
+              <div className="flex items-center gap-1.5 text-[10px] font-medium text-neutral-500 pt-1 border-t border-neutral-100">
+                <MapPin className="w-3 h-3 text-[#141413]/60 shrink-0" />
+                <span className="truncate">{guide.contact}</span>
               </div>
             </div>
           ))}

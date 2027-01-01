@@ -103,7 +103,7 @@ export const VerificationModal: React.FC<VerificationModalProps> = ({
               required
               value={guestName}
               onChange={(e) => setGuestName(e.target.value)}
-              placeholder="Nadia Pratama"
+              placeholder="Toby"
               className="w-full border border-neutral-300 px-3 py-2.5 text-sm text-black placeholder:text-neutral-400 focus:outline-none focus:border-black"
             />
           </div>

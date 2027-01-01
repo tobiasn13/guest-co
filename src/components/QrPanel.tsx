@@ -39,7 +39,7 @@ export const QrPanel: React.FC<QrPanelProps> = ({
         <div className="bg-white border border-neutral-200 p-6 space-y-4">
           <div className="flex items-center justify-between">
             <span className="text-[11px] uppercase tracking-[0.15em] text-neutral-500 font-semibold">
-              {lang === 'id' ? 'QR Kamar 204' : 'Room 204 QR'}
+              {lang === 'id' ? 'QR Suite 1208' : 'Suite 1208 QR'}
             </span>
             <Smartphone className="w-4 h-4 text-neutral-400" />
           </div>
@@ -154,7 +154,7 @@ export const QrPanel: React.FC<QrPanelProps> = ({
         </button>
         <div className="flex items-center gap-1.5 text-[11px] text-neutral-400">
           <QrCode className="w-3.5 h-3.5" />
-          <span>Plus Jakarta Sans + Instrument Serif</span>
+          <span>Plus Jakarta Sans</span>
         </div>
       </div>
     </aside>
