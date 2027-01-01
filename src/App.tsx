@@ -118,7 +118,7 @@ export function App() {
 
   // Hash-based navigation (#home, #services, #services/<cat>, #orders, #concierge, #info)
   // Avoids mutating Next.js App Router internal history.state so phone Back never remounts the splash screen
-  const isHashSyncRef = useRef(false);
+  const lastProgrammaticHashRef = useRef<string | null>(null);
   const modalStateRef = useRef({ verifyModalOpen, showStaffPanel });
 
   useEffect(() => {
@@ -140,6 +140,13 @@ export function App() {
     };
 
     const handleHashChange = () => {
+      const currentHash = window.location.hash;
+      // Ignore the hashchange event emitted by our own programmatic assignment
+      if (lastProgrammaticHashRef.current !== null && currentHash === lastProgrammaticHashRef.current) {
+        lastProgrammaticHashRef.current = null;
+        return;
+      }
+
       const { verifyModalOpen: modalOpen, showStaffPanel: staffOpen } = modalStateRef.current;
 
       if (modalOpen) {
@@ -149,8 +156,7 @@ export function App() {
         setShowStaffPanel(false);
       }
 
-      const { tab, cat } = parseHash(window.location.hash);
-      isHashSyncRef.current = true;
+      const { tab, cat } = parseHash(currentHash);
       setActiveTab(tab);
       setSelectedCategory(cat);
       setShowWelcome(false);
@@ -162,10 +168,6 @@ export function App() {
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    if (isHashSyncRef.current) {
-      isHashSyncRef.current = false;
-      return;
-    }
     const targetHash =
       activeTab === 'services' && selectedCategory
         ? `#services/${selectedCategory}`
@@ -176,6 +178,7 @@ export function App() {
       return;
     }
     if (window.location.hash !== targetHash) {
+      lastProgrammaticHashRef.current = targetHash;
       window.location.hash = targetHash;
     }
   }, [activeTab, selectedCategory]);
