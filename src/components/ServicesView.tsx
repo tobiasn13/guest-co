@@ -477,6 +477,8 @@ export const ServicesView: React.FC<ServicesViewProps> = ({
                         <img
                           src={`${basePath}${item.image}`}
                           alt={t(item.title, lang)}
+                          loading="lazy"
+                          decoding="async"
                           className="w-full h-full object-cover object-center"
                         />
                         {!item.available && (

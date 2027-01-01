@@ -64,20 +64,21 @@ export const WelcomeSplash: React.FC<WelcomeSplashProps> = ({
   const firstName = guestName.trim().split(' ')[0] || 'Toby';
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest('button')) return;
     startYRef.current = e.clientY;
-    setIsDragging(true);
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (startYRef.current === null) return;
     const delta = e.clientY - startYRef.current;
-    if (delta < 0) {
+    if (delta < -8) {
+      setIsDragging(true);
       setDragY(delta);
     }
   };
 
   const handlePointerUp = () => {
-    if (dragY < -80) {
+    if (dragY < -70) {
       onDismiss();
     }
     startYRef.current = null;
@@ -107,9 +108,9 @@ export const WelcomeSplash: React.FC<WelcomeSplashProps> = ({
           : 'translateY(-105%)',
         transition: isDragging
           ? 'none'
-          : 'transform 560ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms ease',
+          : 'transform 460ms cubic-bezier(0.22, 1, 0.36, 1), opacity 340ms ease',
       }}
-      className={`absolute inset-0 z-30 flex flex-col justify-between px-7 py-10 bg-[#10100F] text-white select-none touch-none overflow-hidden ${
+      className={`absolute inset-0 z-30 flex flex-col justify-between px-7 py-10 bg-[#10100F] text-white select-none overflow-hidden ${
         visible ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
       }`}
     >
@@ -119,6 +120,8 @@ export const WelcomeSplash: React.FC<WelcomeSplashProps> = ({
         src={suiteImageSrc}
         alt="The Heirloom Slipi Suite"
         aria-hidden="true"
+        decoding="async"
+        fetchPriority="high"
         className={`pointer-events-none absolute inset-0 w-full h-full object-cover object-center ${
           visible ? 'animate-suite-zoom' : ''
         }`}

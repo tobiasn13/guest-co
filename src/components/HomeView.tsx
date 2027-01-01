@@ -336,6 +336,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 <img
                   src={`${basePath}${promo.image}`}
                   alt={t(promo.title, lang)}
+                  loading="lazy"
+                  decoding="async"
                   className="pointer-events-none absolute inset-0 w-full h-full object-cover object-center transition-transform duration-500"
                 />
               )}
@@ -534,6 +536,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 <img
                   src={`${basePath}${guide.image}`}
                   alt={guide.name}
+                  loading="lazy"
+                  decoding="async"
                   className="pointer-events-none absolute inset-0 w-full h-full object-cover object-center"
                 />
               )}

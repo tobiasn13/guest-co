@@ -112,6 +112,8 @@ export const InfoView: React.FC<InfoViewProps> = ({
                 <img
                   src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}${fac.image}`}
                   alt={t(fac.name, lang)}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover object-center"
                 />
                 <div
