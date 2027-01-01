@@ -19,29 +19,29 @@ export const QrPanel: React.FC<QrPanelProps> = ({
   activeTicketCount,
 }) => {
   return (
-    <aside className="hidden lg:flex flex-col justify-between w-[340px] shrink-0 border-r border-neutral-200 bg-[#FAFAFA] p-8 h-full overflow-y-auto">
+    <aside className="hidden lg:flex flex-col justify-between w-[340px] shrink-0 border-r border-white/[0.08] bg-[#191817] p-8 h-full overflow-y-auto text-[#F5F3EF]">
       <div className="space-y-8">
         {/* Brand */}
         <div>
-          <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-neutral-500 font-medium">
-            <span className="inline-block w-1.5 h-1.5 rounded-full bg-black" />
-            Digital Guest Experience
+          <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-[#A8A29A] font-medium">
+            <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#D6C3A1]" />
+            Guest&amp;Co
           </div>
-          <h1 className="font-editorial text-4xl text-black mt-2 leading-none">
+          <h1 className="font-editorial text-4xl text-[#F5F3EF] mt-2 leading-none font-bold">
             {PROPERTY_INFO.name}
           </h1>
-          <p className="text-xs text-neutral-500 mt-1.5">
+          <p className="text-xs text-[#A8A29A] mt-1.5 font-light">
             {PROPERTY_INFO.subtitle[lang]}
           </p>
         </div>
 
         {/* Minimalist QR Card */}
-        <div className="bg-white border border-neutral-200 p-6 space-y-4">
+        <div className="bg-[#23221F] border border-white/[0.08] rounded-3xl p-6 space-y-4">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] uppercase tracking-[0.15em] text-neutral-500 font-semibold">
+            <span className="text-[11px] uppercase tracking-[0.15em] text-[#D6C3A1] font-semibold">
               {lang === 'id' ? 'QR Suite 1208' : 'Suite 1208 QR'}
             </span>
-            <Smartphone className="w-4 h-4 text-neutral-400" />
+            <Smartphone className="w-4 h-4 text-[#A8A29A]" />
           </div>
 
           {/* Crisp Geometric SVG QR Code */}

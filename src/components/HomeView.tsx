@@ -55,6 +55,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
   const [activeSlide, setActiveSlide] = useState(0);
   const carouselRef = useRef<HTMLDivElement>(null);
 
+  const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
+
   const searchResults = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return [];
@@ -89,18 +91,6 @@ export const HomeView: React.FC<HomeViewProps> = ({
     setActiveSlide(Math.max(0, Math.min(PROMOTIONS.length - 1, idx)));
   };
 
-  const slideStyles = [
-    'bg-[#171614] text-white',
-    'bg-[#2C2620] text-[#FBF8F3]',
-    'bg-[#EFECE6] text-[#141413]',
-  ];
-
-  const slideAccents = [
-    'text-[#D6C3A1]',
-    'text-[#E3CFA9]',
-    'text-[#6E6557]',
-  ];
-
   const quickShortcuts: {
     id: string;
     title: string;
@@ -115,7 +105,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
       title: 'Le Piatto',
       subtitle: { id: 'Resto', en: 'Dining' },
       badge: 'LP',
-      accentClass: 'bg-[#141413] text-white',
+      accentClass: 'bg-[#F5F3EF] text-[#1C1B19]',
       onClick: () => onOpenCategory('dining'),
     },
     {
@@ -123,7 +113,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
       title: 'Kong Zi',
       subtitle: { id: 'Kafe & Teh', en: 'Cafe & Tea' },
       badge: 'KZ',
-      accentClass: 'bg-[#ECE7DD] text-[#2A241C]',
+      accentClass: 'bg-[#38322A] text-[#E6D3B1]',
       onClick: () => onOpenCategory('dining'),
     },
     {
@@ -131,7 +121,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
       title: "Founders'",
       subtitle: { id: 'Bar', en: 'Bar' },
       badge: 'FC',
-      accentClass: 'bg-[#2E2620] text-[#E6D3B1]',
+      accentClass: 'bg-[#2E2A25] text-[#D6C3A1]',
       onClick: () => onNavigateTab('info'),
     },
     {
@@ -139,7 +129,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
       title: 'Around',
       subtitle: { id: 'Eksplor', en: 'Explore' },
       icon: <Compass className="w-[18px] h-[18px] stroke-[1.6]" />,
-      accentClass: 'bg-[#F4F2EE] text-[#141413]',
+      accentClass: 'bg-[#302F2C] text-[#F5F3EF]',
       onClick: () => {
         document.getElementById('whats-around')?.scrollIntoView({ behavior: 'smooth' });
       },
@@ -149,7 +139,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
       title: 'Facilities',
       subtitle: { id: 'Fasilitas', en: 'Amenities' },
       icon: <Waves className="w-[18px] h-[18px] stroke-[1.6]" />,
-      accentClass: 'bg-[#F4F2EE] text-[#141413]',
+      accentClass: 'bg-[#302F2C] text-[#F5F3EF]',
       onClick: () => onNavigateTab('info'),
     },
     {
@@ -157,7 +147,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
       title: 'Transport',
       subtitle: { id: 'Akses', en: 'Transfer' },
       icon: <CarFront className="w-[18px] h-[18px] stroke-[1.6]" />,
-      accentClass: 'bg-[#F4F2EE] text-[#141413]',
+      accentClass: 'bg-[#302F2C] text-[#F5F3EF]',
       onClick: () => onOpenCategory('transport'),
     },
   ];
@@ -167,27 +157,27 @@ export const HomeView: React.FC<HomeViewProps> = ({
       {/* 1. Top Section: How can we help you? */}
       <section className="space-y-4 pt-1">
         <div className="flex items-center justify-between">
-          <span className="text-[11px] font-medium tracking-[0.06em] text-neutral-400">
+          <span className="text-[11px] font-medium tracking-[0.06em] text-[#A8A29A]">
             {PROPERTY_INFO.locationLabel}
           </span>
           {session.verified ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#141413] text-white px-2.5 py-1 text-[10px] font-medium">
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#D6C3A1] text-[#1C1B19] px-2.5 py-1 text-[10px] font-semibold">
               <CheckCircle2 className="w-3 h-3" />
               Suite {session.room}
             </span>
           ) : (
             <button
               onClick={onOpenVerify}
-              className="inline-flex items-center gap-1 rounded-full bg-[#F3F1ED] hover:bg-[#E7E3DC] text-[#141413] px-2.5 py-1 text-[10px] font-medium transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-full bg-[#2B2A27] hover:bg-[#35332F] border border-white/[0.08] text-[#F5F3EF] px-2.5 py-1 text-[10px] font-medium transition-colors cursor-pointer"
             >
-              <Lock className="w-2.5 h-2.5" />
-              {lang === 'id' ? `Suite ${PROPERTY_INFO.validStay.room}` : `Verify Suite`}
+              <Lock className="w-2.5 h-2.5 text-[#D6C3A1]" />
+              {lang === 'id' ? `Suite ${PROPERTY_INFO.validStay.room}` : 'Verify Suite'}
             </button>
           )}
         </div>
 
-        <h1 className="text-[32px] leading-[1.08] tracking-[-0.035em] text-[#141413]">
-          <span className="font-extralight block">
+        <h1 className="text-[32px] leading-[1.08] tracking-[-0.035em] text-[#F5F3EF]">
+          <span className="font-extralight block text-white/80">
             {lang === 'id' ? 'Ada yang bisa' : 'How can we'}
           </span>
           <span className="font-bold">
@@ -197,8 +187,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
         {/* Soft Pill Search Bar */}
         <div className="relative">
-          <div className="flex items-center rounded-full bg-[#F5F4F0] border border-transparent focus-within:border-[#141413]/20 focus-within:bg-white px-4 py-3 transition-all">
-            <Search className="w-4 h-4 text-neutral-400 shrink-0 mr-3 stroke-[1.75]" />
+          <div className="flex items-center rounded-full bg-[#272623] border border-white/[0.08] focus-within:border-[#D6C3A1]/60 focus-within:bg-[#2E2D29] px-4 py-3 transition-all">
+            <Search className="w-4 h-4 text-[#A8A29A] shrink-0 mr-3 stroke-[1.75]" />
             <input
               type="text"
               value={query}
@@ -208,12 +198,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   ? 'Cari handuk, spa, pasta, bandara...'
                   : 'Search towels, spa, dining, airport...'
               }
-              className="w-full text-[13px] font-light text-[#141413] placeholder:text-neutral-400 focus:outline-none bg-transparent"
+              className="w-full text-[13px] font-light text-[#F5F3EF] placeholder:text-[#8E887F] focus:outline-none bg-transparent"
             />
             {query && (
               <button
                 onClick={() => setQuery('')}
-                className="text-[11px] font-medium text-neutral-400 hover:text-black ml-2 cursor-pointer"
+                className="text-[11px] font-medium text-[#A8A29A] hover:text-white ml-2 cursor-pointer"
               >
                 Clear
               </button>
@@ -221,24 +211,24 @@ export const HomeView: React.FC<HomeViewProps> = ({
           </div>
 
           {query.trim() && (
-            <div className="mt-2 rounded-2xl border border-neutral-200/80 bg-white shadow-sm overflow-hidden divide-y divide-neutral-100">
+            <div className="mt-2 rounded-2xl border border-white/[0.08] bg-[#272623] shadow-xl overflow-hidden divide-y divide-white/[0.06]">
               {searchResults.length > 0 ? (
                 searchResults.map((item) => (
                   <button
                     key={item.id}
                     onClick={() => onSelectServiceItem(item)}
-                    className="w-full text-left px-4 py-3 hover:bg-[#F7F6F2] flex items-center justify-between gap-3 transition-colors cursor-pointer"
+                    className="w-full text-left px-4 py-3 hover:bg-[#32302C] flex items-center justify-between gap-3 transition-colors cursor-pointer"
                   >
                     <div className="min-w-0">
-                      <p className="text-[13px] font-semibold text-[#141413] truncate">
+                      <p className="text-[13px] font-semibold text-[#F5F3EF] truncate">
                         {t(item.title, lang)}
                       </p>
-                      <p className="text-[11px] font-light text-neutral-500 truncate mt-0.5">
+                      <p className="text-[11px] font-light text-[#A8A29A] truncate mt-0.5">
                         {t(item.description, lang)}
                       </p>
                     </div>
                     <div className="shrink-0 text-right">
-                      <span className="text-[11px] font-semibold tabular-nums text-[#141413]">
+                      <span className="text-[11px] font-semibold tabular-nums text-[#D6C3A1]">
                         {item.price === null
                           ? lang === 'id'
                             ? 'Tanya staf'
@@ -254,12 +244,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 ))
               ) : (
                 <div className="p-4 flex items-center justify-between gap-3">
-                  <p className="text-xs font-light text-neutral-500">
+                  <p className="text-xs font-light text-[#A8A29A]">
                     {lang === 'id' ? 'Tidak ditemukan.' : 'No matching item.'}
                   </p>
                   <button
                     onClick={() => onOpenConciergeWithPrompt(query.trim())}
-                    className="text-[11px] font-semibold text-[#141413] inline-flex items-center gap-1 cursor-pointer"
+                    className="text-[11px] font-semibold text-[#D6C3A1] inline-flex items-center gap-1 cursor-pointer"
                   >
                     <Sparkles className="w-3 h-3" />
                     {lang === 'id' ? 'Tanya Concierge' : 'Ask Concierge'}
@@ -271,14 +261,14 @@ export const HomeView: React.FC<HomeViewProps> = ({
         </div>
       </section>
 
-      {/* 2. Banner Ads Carousel (Offers) */}
+      {/* 2. Banner Ads Carousel (Offers) — Full-Bleed Image + Text Overlay */}
       <section className="space-y-3">
         <div
           ref={carouselRef}
           onScroll={handleCarouselScroll}
           className="flex gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar -mx-5 px-5"
         >
-          {PROMOTIONS.map((promo, idx) => (
+          {PROMOTIONS.map((promo) => (
             <button
               key={promo.id}
               onClick={() =>
@@ -286,40 +276,45 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   ? onOpenCategory('dining')
                   : onNavigateTab('concierge')
               }
-              className={`snap-start shrink-0 w-[86%] rounded-3xl p-5 text-left flex flex-col justify-between min-h-[162px] relative overflow-hidden cursor-pointer transition-transform active:scale-[0.985] ${
-                slideStyles[idx % slideStyles.length]
-              }`}
+              className="snap-start shrink-0 w-[86%] rounded-3xl p-5 text-left flex flex-col justify-between min-h-[196px] relative overflow-hidden cursor-pointer transition-transform active:scale-[0.985] border border-white/[0.08] bg-[#252421] text-white"
             >
+              {promo.image && (
+                <img
+                  src={`${basePath}${promo.image}`}
+                  alt={t(promo.title, lang)}
+                  className="pointer-events-none absolute inset-0 w-full h-full object-cover object-center transition-transform duration-500"
+                />
+              )}
+
+              {/* Smooth editorial dark scrim overlay */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -right-10 -bottom-10 w-36 h-36 rounded-full bg-white/[0.06] blur-2xl"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/35"
               />
 
               <div className="flex items-center justify-between gap-2 relative">
-                <span
-                  className={`text-[10px] font-semibold tracking-[0.2em] ${
-                    slideAccents[idx % slideAccents.length]
-                  }`}
-                >
+                <span className="rounded-full bg-black/40 backdrop-blur-md border border-white/15 px-2.5 py-1 text-[9px] font-semibold tracking-[0.18em] text-[#E6D3B1]">
                   {t(promo.badge, lang)}
                 </span>
-                <ArrowUpRight className="w-4 h-4 opacity-70" />
+                <div className="w-7 h-7 rounded-full bg-white/15 backdrop-blur-md flex items-center justify-center">
+                  <ArrowUpRight className="w-3.5 h-3.5 text-white" />
+                </div>
               </div>
 
-              <div className="space-y-1.5 relative mt-5">
-                <h2 className="text-[22px] leading-[1.12] tracking-[-0.03em]">
+              <div className="space-y-1.5 relative mt-8">
+                <h2 className="text-[22px] leading-[1.12] tracking-[-0.03em] text-white">
                   <span className="font-bold">{t(promo.title, lang)}</span>
                 </h2>
-                <p className="text-[12px] font-light opacity-75 leading-relaxed max-w-[260px]">
+                <p className="text-[12px] font-light text-white/80 leading-relaxed max-w-[260px]">
                   {t(promo.subtitle, lang)}
                 </p>
               </div>
 
-              <div className="flex items-center justify-between pt-4 relative text-[11px]">
-                <span className="font-semibold tabular-nums">
+              <div className="flex items-center justify-between pt-3 relative text-[11px]">
+                <span className="font-semibold tabular-nums text-[#E6D3B1]">
                   {promo.priceLabel}
                 </span>
-                <span className="font-light opacity-60">{promo.validUntil}</span>
+                <span className="font-light text-white/70">{promo.validUntil}</span>
               </div>
             </button>
           ))}
@@ -331,7 +326,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             <span
               key={p.id}
               className={`h-1 rounded-full transition-all duration-300 ${
-                activeSlide === idx ? 'w-5 bg-[#141413]' : 'w-1.5 bg-neutral-300'
+                activeSlide === idx ? 'w-5 bg-[#D6C3A1]' : 'w-1.5 bg-white/20'
               }`}
             />
           ))}
@@ -341,13 +336,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
       {/* 3. Icon Shortcuts: Resto, Cafe, Bar, Around, Facilities, Transport */}
       <section className="space-y-3.5">
         <div className="flex items-baseline justify-between">
-          <h2 className="text-[18px] tracking-[-0.025em] text-[#141413]">
-            <span className="font-extralight">{lang === 'id' ? 'Akses ' : 'Explore '}</span>
-            <span className="font-bold">{lang === 'id' ? 'The Heirloom' : 'The Heirloom'}</span>
+          <h2 className="text-[18px] tracking-[-0.025em] text-[#F5F3EF]">
+            <span className="font-extralight text-white/75">{lang === 'id' ? 'Akses ' : 'Explore '}</span>
+            <span className="font-bold">The Heirloom</span>
           </h2>
           <button
             onClick={() => onNavigateTab('services')}
-            className="text-[11px] font-medium text-neutral-400 hover:text-[#141413] cursor-pointer"
+            className="text-[11px] font-medium text-[#A8A29A] hover:text-[#F5F3EF] cursor-pointer"
           >
             {lang === 'id' ? 'Semua' : 'See all'}
           </button>
@@ -358,7 +353,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             <button
               key={sc.id}
               onClick={sc.onClick}
-              className="group flex flex-col items-center gap-2 rounded-2xl bg-[#FAF9F7] hover:bg-[#F1EFEA] border border-neutral-200/60 py-4 px-2 transition-colors cursor-pointer"
+              className="group flex flex-col items-center gap-2 rounded-2xl bg-[#272623] hover:bg-[#312F2B] border border-white/[0.06] py-4 px-2 transition-colors cursor-pointer"
             >
               <div
                 className={`w-11 h-11 rounded-2xl flex items-center justify-center transition-transform group-hover:scale-105 ${sc.accentClass}`}
@@ -372,8 +367,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 )}
               </div>
               <div className="text-center leading-tight">
-                <p className="text-[12px] font-semibold text-[#141413]">{sc.title}</p>
-                <p className="text-[10px] font-light text-neutral-400 mt-0.5">
+                <p className="text-[12px] font-semibold text-[#F5F3EF]">{sc.title}</p>
+                <p className="text-[10px] font-light text-[#A8A29A] mt-0.5">
                   {t(sc.subtitle, lang)}
                 </p>
               </div>
@@ -383,40 +378,40 @@ export const HomeView: React.FC<HomeViewProps> = ({
       </section>
 
       {/* 4. Wi-Fi & Breakfast Card */}
-      <section className="rounded-3xl bg-[#F6F4EF] border border-neutral-200/70 p-5 space-y-4">
+      <section className="rounded-3xl bg-[#252421] border border-white/[0.07] p-5 space-y-4">
         <div className="flex items-center justify-between">
-          <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-neutral-500">
+          <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#D6C3A1]">
             {lang === 'id' ? 'Info Menginap' : 'Stay Essentials'}
           </span>
           <button
             onClick={() => onNavigateTab('info')}
-            className="text-[11px] font-medium text-[#141413] hover:opacity-70 inline-flex items-center gap-0.5 cursor-pointer"
+            className="text-[11px] font-medium text-[#F5F3EF] hover:opacity-70 inline-flex items-center gap-0.5 cursor-pointer"
           >
             {lang === 'id' ? 'Detail' : 'Details'}
             <ArrowUpRight className="w-3 h-3" />
           </button>
         </div>
 
-        <div className="grid grid-cols-1 gap-3.5">
+        <div className="grid grid-cols-1 gap-3">
           {/* Wi-Fi row */}
-          <div className="flex items-center justify-between gap-3 bg-white rounded-2xl px-4 py-3.5 border border-neutral-200/60">
+          <div className="flex items-center justify-between gap-3 bg-[#1E1D1B] rounded-2xl px-4 py-3.5 border border-white/[0.06]">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-[#F4F2EE] flex items-center justify-center shrink-0">
-                <Wifi className="w-4 h-4 text-[#141413] stroke-[1.6]" />
+              <div className="w-9 h-9 rounded-xl bg-[#2E2D29] flex items-center justify-center shrink-0">
+                <Wifi className="w-4 h-4 text-[#D6C3A1] stroke-[1.6]" />
               </div>
               <div className="min-w-0">
-                <p className="text-[11px] font-light text-neutral-400">Wi-Fi</p>
-                <p className="text-[13px] font-bold text-[#141413] truncate">
+                <p className="text-[11px] font-light text-[#A8A29A]">Wi-Fi</p>
+                <p className="text-[13px] font-bold text-[#F5F3EF] truncate">
                   {PROPERTY_INFO.wifiName}
                 </p>
-                <p className="text-[11px] font-light text-neutral-500 tabular-nums">
+                <p className="text-[11px] font-light text-[#A8A29A] tabular-nums">
                   {PROPERTY_INFO.wifiPass}
                 </p>
               </div>
             </div>
             <button
               onClick={handleCopyWifi}
-              className="shrink-0 inline-flex items-center gap-1 rounded-full bg-[#141413] text-white px-3 py-1.5 text-[10px] font-medium hover:bg-neutral-800 transition-colors cursor-pointer"
+              className="shrink-0 inline-flex items-center gap-1 rounded-full bg-[#F5F3EF] text-[#1C1B19] px-3 py-1.5 text-[10px] font-semibold hover:bg-[#E6D3B1] transition-colors cursor-pointer"
             >
               {copiedWifi ? (
                 <>
@@ -433,19 +428,19 @@ export const HomeView: React.FC<HomeViewProps> = ({
           </div>
 
           {/* Breakfast row */}
-          <div className="flex items-center justify-between gap-3 bg-white rounded-2xl px-4 py-3.5 border border-neutral-200/60">
+          <div className="flex items-center justify-between gap-3 bg-[#1E1D1B] rounded-2xl px-4 py-3.5 border border-white/[0.06]">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-[#F4F2EE] flex items-center justify-center shrink-0">
-                <Coffee className="w-4 h-4 text-[#141413] stroke-[1.6]" />
+              <div className="w-9 h-9 rounded-xl bg-[#2E2D29] flex items-center justify-center shrink-0">
+                <Coffee className="w-4 h-4 text-[#D6C3A1] stroke-[1.6]" />
               </div>
               <div className="min-w-0">
-                <p className="text-[11px] font-light text-neutral-400">
+                <p className="text-[11px] font-light text-[#A8A29A]">
                   {lang === 'id' ? 'Sarapan' : 'Breakfast'} · {PROPERTY_INFO.breakfastVenue}
                 </p>
-                <p className="text-[13px] font-bold text-[#141413] tabular-nums">
+                <p className="text-[13px] font-bold text-[#F5F3EF] tabular-nums">
                   {breakfastHours} WIB
                 </p>
-                <p className="text-[11px] font-light text-neutral-500">
+                <p className="text-[11px] font-light text-[#A8A29A]">
                   Check-out {PROPERTY_INFO.checkOutTime}
                 </p>
               </div>
@@ -454,14 +449,14 @@ export const HomeView: React.FC<HomeViewProps> = ({
         </div>
       </section>
 
-      {/* 5. What's Around (Museum, MRT, Attractions) */}
+      {/* 5. What's Around — Full-Bleed Image Cards with Text Overlay */}
       <section id="whats-around" className="space-y-3.5">
         <div className="flex items-baseline justify-between">
-          <h2 className="text-[20px] tracking-[-0.03em] text-[#141413]">
-            <span className="font-extralight">{lang === 'id' ? 'Sekitar ' : "What's "}</span>
+          <h2 className="text-[20px] tracking-[-0.03em] text-[#F5F3EF]">
+            <span className="font-extralight text-white/75">{lang === 'id' ? 'Sekitar ' : "What's "}</span>
             <span className="font-bold">{lang === 'id' ? 'Slipi' : 'around'}</span>
           </h2>
-          <span className="text-[11px] font-light text-neutral-400">
+          <span className="text-[11px] font-light text-[#A8A29A]">
             Jakarta Barat
           </span>
         </div>
@@ -470,29 +465,45 @@ export const HomeView: React.FC<HomeViewProps> = ({
           {LOCAL_GUIDE.map((guide: LocalGuideItem) => (
             <div
               key={guide.id}
-              className="snap-start shrink-0 w-[216px] rounded-3xl bg-white border border-neutral-200/80 p-4 flex flex-col justify-between gap-4 hover:border-[#141413]/30 transition-colors"
+              className="snap-start shrink-0 w-[224px] h-[272px] rounded-3xl border border-white/[0.08] p-4 flex flex-col justify-between relative overflow-hidden bg-[#252421]"
             >
-              <div className="flex items-center justify-between">
-                <span className="rounded-full bg-[#F5F4F0] px-2.5 py-1 text-[10px] font-medium text-[#4A463F]">
+              {guide.image && (
+                <img
+                  src={`${basePath}${guide.image}`}
+                  alt={guide.name}
+                  className="pointer-events-none absolute inset-0 w-full h-full object-cover object-center"
+                />
+              )}
+
+              {/* Dark bottom & top scrim for ultra-crisp text overlay */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/88 via-black/30 to-black/45"
+              />
+
+              <div className="relative flex items-center justify-between gap-2">
+                <span className="rounded-full bg-black/45 backdrop-blur-md border border-white/15 px-2.5 py-1 text-[10px] font-medium text-[#E6D3B1]">
                   {t(guide.category, lang)}
                 </span>
-                <span className="text-[10px] font-light text-neutral-400">
+                <span className="text-[10px] font-light text-white/85 drop-shadow-sm">
                   {guide.distance}
                 </span>
               </div>
 
-              <div className="space-y-1">
-                <h3 className="text-[15px] font-bold tracking-[-0.02em] text-[#141413] leading-snug">
-                  {guide.name}
-                </h3>
-                <p className="text-[11px] font-light text-neutral-500 leading-relaxed line-clamp-2">
-                  {t(guide.description, lang)}
-                </p>
-              </div>
+              <div className="relative space-y-2">
+                <div className="space-y-1">
+                  <h3 className="text-[17px] font-bold tracking-[-0.025em] text-white leading-tight">
+                    {guide.name}
+                  </h3>
+                  <p className="text-[11px] font-light text-white/75 leading-relaxed line-clamp-2">
+                    {t(guide.description, lang)}
+                  </p>
+                </div>
 
-              <div className="flex items-center gap-1.5 text-[10px] font-medium text-neutral-500 pt-1 border-t border-neutral-100">
-                <MapPin className="w-3 h-3 text-[#141413]/60 shrink-0" />
-                <span className="truncate">{guide.contact}</span>
+                <div className="flex items-center gap-1.5 text-[10px] font-medium text-white/80 pt-2 border-t border-white/15">
+                  <MapPin className="w-3 h-3 text-[#D6C3A1] shrink-0" />
+                  <span className="truncate">{guide.contact}</span>
+                </div>
               </div>
             </div>
           ))}

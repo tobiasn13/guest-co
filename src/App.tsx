@@ -116,6 +116,125 @@ export function App() {
     };
   }, [showWelcome]);
 
+  // Keep browser history in sync so Back navigates to previous in-app screen
+  const isPoppingRef = useRef(false);
+  const navStateRef = useRef({
+    activeTab,
+    selectedCategory,
+    showWelcome,
+    verifyModalOpen,
+    showStaffPanel,
+  });
+
+  useEffect(() => {
+    navStateRef.current = {
+      activeTab,
+      selectedCategory,
+      showWelcome,
+      verifyModalOpen,
+      showStaffPanel,
+    };
+  }, [activeTab, selectedCategory, showWelcome, verifyModalOpen, showStaffPanel]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    window.history.replaceState(
+      { guestCo: true, activeTab: 'home', selectedCategory: null, showWelcome: true },
+      ''
+    );
+
+    const handlePopState = (e: PopStateEvent) => {
+      isPoppingRef.current = true;
+      const current = navStateRef.current;
+
+      // Priority 1: close modals/panels first
+      if (current.verifyModalOpen) {
+        setVerifyModalOpen(false);
+        setPendingAction(null);
+        window.history.pushState(
+          {
+            guestCo: true,
+            activeTab: current.activeTab,
+            selectedCategory: current.selectedCategory,
+            showWelcome: current.showWelcome,
+          },
+          ''
+        );
+        return;
+      }
+
+      if (current.showStaffPanel) {
+        setShowStaffPanel(false);
+        window.history.pushState(
+          {
+            guestCo: true,
+            activeTab: current.activeTab,
+            selectedCategory: current.selectedCategory,
+            showWelcome: current.showWelcome,
+          },
+          ''
+        );
+        return;
+      }
+
+      // Priority 2: restore popped in-app state
+      const state = e.state;
+      if (state && state.guestCo) {
+        setActiveTab(state.activeTab ?? 'home');
+        setSelectedCategory(state.selectedCategory ?? null);
+        setShowWelcome(Boolean(state.showWelcome));
+        return;
+      }
+
+      // Priority 3: step back gracefully inside the app instead of leaving
+      if (current.selectedCategory) {
+        setSelectedCategory(null);
+        window.history.pushState(
+          { guestCo: true, activeTab: current.activeTab, selectedCategory: null, showWelcome: false },
+          ''
+        );
+      } else if (current.activeTab !== 'home') {
+        setActiveTab('home');
+        setSelectedCategory(null);
+        window.history.pushState(
+          { guestCo: true, activeTab: 'home', selectedCategory: null, showWelcome: false },
+          ''
+        );
+      } else if (!current.showWelcome) {
+        setShowWelcome(true);
+        window.history.pushState(
+          { guestCo: true, activeTab: 'home', selectedCategory: null, showWelcome: true },
+          ''
+        );
+      }
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (isPoppingRef.current) {
+      isPoppingRef.current = false;
+      return;
+    }
+    const prev = window.history.state;
+    if (
+      prev &&
+      prev.guestCo &&
+      prev.activeTab === activeTab &&
+      prev.selectedCategory === selectedCategory &&
+      prev.showWelcome === showWelcome
+    ) {
+      return;
+    }
+    window.history.pushState(
+      { guestCo: true, activeTab, selectedCategory, showWelcome },
+      ''
+    );
+  }, [activeTab, selectedCategory, showWelcome]);
+
   const requireVerified = (action: () => void) => {
     if (session.verified) {
       action();
@@ -340,7 +459,7 @@ export function App() {
   ];
 
   return (
-    <div className="h-[100dvh] overflow-hidden bg-white text-[#0A0A0A] flex justify-center">
+    <div className="h-[100dvh] overflow-hidden bg-[#161514] text-[#F5F3EF] flex justify-center">
       {/* Desktop Left QR & Stay Info Panel */}
       <QrPanel
         lang={lang}
@@ -351,8 +470,8 @@ export function App() {
       />
 
       {/* Centered Mobile Guest App Viewport (360-430px) */}
-      <main className="flex-1 flex justify-center bg-white lg:bg-[#F3F2EE] h-full overflow-hidden">
-        <div className="w-full max-w-[430px] bg-white lg:border-x lg:border-neutral-200/70 flex flex-col h-full overflow-hidden relative">
+      <main className="flex-1 flex justify-center bg-[#1E1D1B] lg:bg-[#161514] h-full overflow-hidden">
+        <div className="w-full max-w-[430px] bg-[#1E1D1B] lg:border-x lg:border-white/[0.08] flex flex-col h-full overflow-hidden relative">
           {/* First-open Install-to-Phone PWA Notification */}
           <InstallPrompt lang={lang} />
 
@@ -365,7 +484,7 @@ export function App() {
           />
 
           {/* Top Bar */}
-          <header className="shrink-0 z-20 bg-white/95 backdrop-blur-md border-b border-neutral-100 px-5 py-3.5 flex items-center justify-between">
+          <header className="shrink-0 z-20 bg-[#1E1D1B]/95 backdrop-blur-md border-b border-white/[0.07] px-5 py-3.5 flex items-center justify-between">
             <button
               onClick={() => {
                 if (activeTab === 'home' && !selectedCategory) {
@@ -375,19 +494,19 @@ export function App() {
                   setSelectedCategory(null);
                 }
               }}
-              className="text-[17px] tracking-[-0.03em] text-[#141413] cursor-pointer"
+              className="text-[17px] tracking-[-0.03em] text-[#F5F3EF] cursor-pointer"
             >
-              <span className="font-extralight">The </span>
+              <span className="font-extralight text-white/80">The </span>
               <span className="font-bold">Heirloom</span>
             </button>
 
             <div className="flex items-center gap-2">
               {/* Language Toggle */}
-              <div className="inline-flex rounded-full bg-[#F5F4F0] p-0.5 text-[10px] font-semibold">
+              <div className="inline-flex rounded-full bg-[#2A2926] p-0.5 text-[10px] font-semibold border border-white/[0.06]">
                 <button
                   onClick={() => setLang('id')}
                   className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
-                    lang === 'id' ? 'bg-[#141413] text-white' : 'text-neutral-500 hover:text-black'
+                    lang === 'id' ? 'bg-[#D6C3A1] text-[#1C1B19]' : 'text-[#A8A29A] hover:text-white'
                   }`}
                 >
                   ID
@@ -395,7 +514,7 @@ export function App() {
                 <button
                   onClick={() => setLang('en')}
                   className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
-                    lang === 'en' ? 'bg-[#141413] text-white' : 'text-neutral-500 hover:text-black'
+                    lang === 'en' ? 'bg-[#D6C3A1] text-[#1C1B19]' : 'text-[#A8A29A] hover:text-white'
                   }`}
                 >
                   EN
@@ -405,7 +524,7 @@ export function App() {
               {/* Mobile Staff Toggle */}
               <button
                 onClick={() => setShowStaffPanel((s) => !s)}
-                className="lg:hidden p-2 rounded-full bg-[#F5F4F0] text-neutral-700 hover:bg-[#EAE7E0] cursor-pointer"
+                className="lg:hidden p-2 rounded-full bg-[#2A2926] text-[#F5F3EF] hover:bg-[#35332F] border border-white/[0.06] cursor-pointer"
                 aria-label="Toggle Staff Queue"
               >
                 <SlidersHorizontal className="w-3.5 h-3.5" />
@@ -415,7 +534,7 @@ export function App() {
 
           {/* Toast */}
           {toast && (
-            <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-black text-white px-4 py-2 text-xs font-medium flex items-center gap-2 shadow-lg">
+            <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-[#F5F3EF] text-[#1C1B19] rounded-full px-4 py-2 text-xs font-semibold flex items-center gap-2 shadow-xl">
               <CheckCircle2 className="w-3.5 h-3.5" />
               <span>{toast}</span>
             </div>
@@ -426,8 +545,10 @@ export function App() {
             ref={scrollRef}
             className={
               activeTab === 'concierge'
-                ? 'flex-1 min-h-0 px-5 py-4 flex flex-col overflow-hidden'
-                : 'flex-1 min-h-0 px-5 pt-5 pb-20 overflow-y-auto overscroll-contain'
+                ? 'soft-dark-panel flex-1 min-h-0 px-5 py-4 flex flex-col overflow-hidden'
+                : activeTab === 'home'
+                  ? 'flex-1 min-h-0 px-5 pt-5 pb-20 overflow-y-auto overscroll-contain'
+                  : 'soft-dark-panel flex-1 min-h-0 px-5 pt-5 pb-20 overflow-y-auto overscroll-contain'
             }
           >
             {activeTab === 'home' && (
@@ -516,7 +637,7 @@ export function App() {
           </div>
 
           {/* Fixed Bottom Navigation (5 Tabs) */}
-          <nav className="shrink-0 z-20 bg-white/95 backdrop-blur-md border-t border-neutral-100 grid grid-cols-5">
+          <nav className="shrink-0 z-20 bg-[#1E1D1B]/95 backdrop-blur-md border-t border-white/[0.08] grid grid-cols-5">
             {navItems.map((nav) => {
               const isActive = activeTab === nav.id;
               return (
@@ -527,16 +648,16 @@ export function App() {
                     if (nav.id !== 'services') setSelectedCategory(null);
                   }}
                   className={`relative py-2.5 flex flex-col items-center justify-center gap-1 transition-colors cursor-pointer ${
-                    isActive ? 'text-[#141413]' : 'text-neutral-400 hover:text-neutral-700'
+                    isActive ? 'text-[#F5F3EF]' : 'text-[#8C867E] hover:text-white/80'
                   }`}
                 >
                   {isActive && (
-                    <span className="absolute top-0 left-1/2 -translate-x-1/2 w-5 h-[2px] rounded-full bg-[#141413]" />
+                    <span className="absolute top-0 left-1/2 -translate-x-1/2 w-5 h-[2px] rounded-full bg-[#D6C3A1]" />
                   )}
                   <div className="relative">
                     {nav.icon}
                     {nav.id === 'orders' && activeTicketCount > 0 && session.verified && (
-                      <span className="absolute -top-1 -right-2 bg-[#141413] text-white text-[9px] font-bold w-3.5 h-3.5 rounded-full flex items-center justify-center tabular-nums">
+                      <span className="absolute -top-1 -right-2 bg-[#D6C3A1] text-[#1C1B19] text-[9px] font-bold w-3.5 h-3.5 rounded-full flex items-center justify-center tabular-nums">
                         {activeTicketCount}
                       </span>
                     )}

@@ -11,17 +11,17 @@ const plusJakarta = Plus_Jakarta_Sans({
 const basePath = process.env.GITHUB_ACTIONS === 'true' ? '/guest-co' : '';
 
 export const viewport: Viewport = {
-  themeColor: '#10100F',
+  themeColor: '#1C1B19',
 };
 
 export const metadata: Metadata = {
-  title: 'The Heirloom Slipi — Guest Experience',
+  title: 'Guest&Co — The Heirloom Slipi',
   description: 'Digital guest concierge & services for The Heirloom Slipi, Jakarta Barat.',
   manifest: `${basePath}/manifest.webmanifest`,
   appleWebApp: {
     capable: true,
     statusBarStyle: 'black-translucent',
-    title: 'The Heirloom',
+    title: 'Guest&Co',
   },
   icons: {
     icon: `${basePath}/favicon.svg`,
@@ -36,7 +36,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={plusJakarta.variable}>
-      <body className="bg-[#F6F5F2] text-[#111110] antialiased selection:bg-[#111110] selection:text-white">
+      <body className="bg-[#161514] text-[#F5F3EF] antialiased selection:bg-[#D6C3A1] selection:text-[#161514]">
         {children}
       </body>
     </html>

@@ -1,13 +1,13 @@
 {
-  "name": "The Heirloom Slipi — Guest Experience",
-  "short_name": "The Heirloom",
+  "name": "Guest&Co — The Heirloom Slipi",
+  "short_name": "Guest&Co",
   "description": "Digital guest concierge & in-room services for The Heirloom Slipi, Jakarta Barat.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#10100F",
-  "theme_color": "#10100F",
+  "background_color": "#1C1B19",
+  "theme_color": "#1C1B19",
   "icons": [
     {
       "src": "./favicon.svg",

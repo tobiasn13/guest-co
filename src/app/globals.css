@@ -8,8 +8,8 @@
 @layer base {
   html {
     font-family: var(--font-sans);
-    color: #111110;
-    background-color: #F6F5F2;
+    color: #F5F3EF;
+    background-color: #161514;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -43,4 +43,51 @@
 .animate-suite-zoom {
   animation: suiteZoom 14s ease-out forwards;
   will-change: transform;
+}
+
+/* Soft dark charcoal harmony for secondary views */
+.soft-dark-panel .bg-white {
+  background-color: #272623 !important;
+}
+.soft-dark-panel .bg-\[\#FAFAFA\],
+.soft-dark-panel .bg-neutral-50,
+.soft-dark-panel .bg-neutral-100 {
+  background-color: #2E2D29 !important;
+}
+.soft-dark-panel .text-black,
+.soft-dark-panel .text-neutral-900,
+.soft-dark-panel .text-neutral-800 {
+  color: #F5F3EF !important;
+}
+.soft-dark-panel .text-neutral-700,
+.soft-dark-panel .text-neutral-600 {
+  color: #C7C1B8 !important;
+}
+.soft-dark-panel .text-neutral-500,
+.soft-dark-panel .text-neutral-400 {
+  color: #9A948B !important;
+}
+.soft-dark-panel .border-neutral-200,
+.soft-dark-panel .border-neutral-300,
+.soft-dark-panel .border-neutral-100 {
+  border-color: rgba(255, 255, 255, 0.09) !important;
+}
+.soft-dark-panel .bg-black {
+  background-color: #D6C3A1 !important;
+  color: #1A1917 !important;
+}
+.soft-dark-panel .bg-black.text-white,
+.soft-dark-panel button.bg-black {
+  color: #1A1917 !important;
+}
+.soft-dark-panel input,
+.soft-dark-panel textarea,
+.soft-dark-panel select {
+  background-color: #2E2D29 !important;
+  color: #F5F3EF !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+.soft-dark-panel input::placeholder,
+.soft-dark-panel textarea::placeholder {
+  color: #8E887F !important;
 }

@@ -476,6 +476,7 @@ export const PROMOTIONS: Promotion[] = [
     priceLabel: 'Rp192.000++',
     validUntil: '14:00 – 18:00',
     actionType: 'spa',
+    image: '/images/offer-kongzi.jpg',
   },
   {
     id: 'promo-founders',
@@ -488,6 +489,7 @@ export const PROMOTIONS: Promotion[] = [
     priceLabel: '17:00 – 20:00',
     validUntil: 'Daily',
     actionType: 'late_checkout',
+    image: '/images/offer-founders.jpg',
   },
   {
     id: 'promo-lepiatto',
@@ -500,6 +502,7 @@ export const PROMOTIONS: Promotion[] = [
     priceLabel: 'In-House Only',
     validUntil: '2027',
     actionType: 'late_checkout',
+    image: '/images/offer-lepiatto.jpg',
   },
 ];
 
@@ -515,6 +518,7 @@ export const LOCAL_GUIDE: LocalGuideItem[] = [
     },
     contact: 'Jl. Panjang No. 5',
     clicks: 24,
+    image: '/images/around-macan.jpg',
   },
   {
     id: 'lg-mrt',
@@ -527,6 +531,7 @@ export const LOCAL_GUIDE: LocalGuideItem[] = [
     },
     contact: 'Jl. Jend. Sudirman',
     clicks: 19,
+    image: '/images/around-mrt.jpg',
   },
   {
     id: 'lg-centralpark',
@@ -539,6 +544,7 @@ export const LOCAL_GUIDE: LocalGuideItem[] = [
     },
     contact: 'Podomoro City, Slipi',
     clicks: 31,
+    image: '/images/around-centralpark.jpg',
   },
   {
     id: 'lg-monas',
@@ -551,6 +557,7 @@ export const LOCAL_GUIDE: LocalGuideItem[] = [
     },
     contact: 'Jl. Medan Merdeka Barat',
     clicks: 12,
+    image: '/images/around-monas.jpg',
   },
   {
     id: 'lg-transit',
@@ -563,6 +570,7 @@ export const LOCAL_GUIDE: LocalGuideItem[] = [
     },
     contact: 'Front Office Ext. 0',
     clicks: 16,
+    image: '/images/around-transit.jpg',
   },
 ];
 

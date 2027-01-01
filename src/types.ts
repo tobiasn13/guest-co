@@ -73,6 +73,7 @@ export interface Promotion {
   priceLabel?: string;
   validUntil: string;
   actionType: 'spa' | 'late_checkout' | 'dining';
+  image?: string;
 }
 
 export interface LocalGuideItem {
@@ -83,6 +84,7 @@ export interface LocalGuideItem {
   description: LocalizedText;
   contact: string;
   clicks: number;
+  image?: string;
 }
 
 export type OrderStatus =
