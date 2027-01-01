@@ -451,6 +451,7 @@ export const INITIAL_FACILITIES: Facility[] = [
       id: 'Kolam renang infinity tenang lengkap dengan Pool Bar tropis untuk bersantai saat golden hour.',
       en: 'Tranquil infinity pool paired with our relaxed Pool Bar serving tropical refreshers.',
     },
+    image: '/images/facility-pool.jpg',
   },
   {
     id: 'fac-fitness',
@@ -463,6 +464,7 @@ export const INITIAL_FACILITIES: Facility[] = [
       id: 'Pusat kebugaran modern lengkap serta area Kids Club aman untuk keluarga.',
       en: 'Thoughtfully equipped fitness centre alongside a dedicated family Kids Club.',
     },
+    image: '/images/facility-fitness.jpg',
   },
   {
     id: 'fac-events',
@@ -475,6 +477,7 @@ export const INITIAL_FACILITIES: Facility[] = [
       id: 'Grand Ballroom 859 m² (hingga 1.000 tamu), The Archive lounge, dan private boardrooms.',
       en: '859 m² Grand Ballroom (up to 1,000 guests), The Archive lounge, and private boardrooms.',
     },
+    image: '/images/facility-ballroom.jpg',
   },
   {
     id: 'fac-policy',

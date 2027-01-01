@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Search,
   Wifi,
@@ -54,8 +54,62 @@ export const HomeView: React.FC<HomeViewProps> = ({
   const [copiedWifi, setCopiedWifi] = useState(false);
   const [activeSlide, setActiveSlide] = useState(0);
   const carouselRef = useRef<HTMLDivElement>(null);
+  const aroundRef = useRef<HTMLDivElement>(null);
+  const aroundPausedRef = useRef(false);
+  const aroundAnimRef = useRef<number | null>(null);
 
   const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
+
+  // Smooth eased auto-slide 1 card right every 5s with seamless infinite loop
+  useEffect(() => {
+    const el = aroundRef.current;
+    if (!el) return;
+
+    const CARD_STEP = 236; // 224px card width + 12px gap
+    const SINGLE_SET_WIDTH = LOCAL_GUIDE.length * CARD_STEP;
+    const DURATION_MS = 950;
+
+    const easeInOutCubic = (t: number) =>
+      t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+    const animateStep = () => {
+      if (!aroundRef.current || aroundPausedRef.current) return;
+      const node = aroundRef.current;
+
+      // Wrap seamlessly before animating if already in the cloned half
+      if (node.scrollLeft >= SINGLE_SET_WIDTH) {
+        node.scrollLeft -= SINGLE_SET_WIDTH;
+      }
+
+      const start = node.scrollLeft;
+      const target = start + CARD_STEP;
+      const startTime = performance.now();
+
+      const tick = (now: number) => {
+        if (aroundPausedRef.current || !aroundRef.current) return;
+        const elapsed = now - startTime;
+        const progress = Math.min(1, elapsed / DURATION_MS);
+        const eased = easeInOutCubic(progress);
+        aroundRef.current.scrollLeft = start + (target - start) * eased;
+
+        if (progress < 1) {
+          aroundAnimRef.current = requestAnimationFrame(tick);
+        } else if (aroundRef.current.scrollLeft >= SINGLE_SET_WIDTH) {
+          aroundRef.current.scrollLeft -= SINGLE_SET_WIDTH;
+        }
+      };
+
+      aroundAnimRef.current = requestAnimationFrame(tick);
+    };
+
+    const interval = setInterval(animateStep, 5000);
+    return () => {
+      clearInterval(interval);
+      if (aroundAnimRef.current !== null) {
+        cancelAnimationFrame(aroundAnimRef.current);
+      }
+    };
+  }, []);
 
   const searchResults = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -266,7 +320,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
         <div
           ref={carouselRef}
           onScroll={handleCarouselScroll}
-          className="flex gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar -mx-5 px-5"
+          className="flex gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar pr-5 -mr-5"
         >
           {PROMOTIONS.map((promo) => (
             <button
@@ -461,11 +515,20 @@ export const HomeView: React.FC<HomeViewProps> = ({
           </span>
         </div>
 
-        <div className="flex gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar -mx-5 px-5 pb-1">
-          {LOCAL_GUIDE.map((guide: LocalGuideItem) => (
+        <div
+          ref={aroundRef}
+          onMouseEnter={() => { aroundPausedRef.current = true; }}
+          onMouseLeave={() => { aroundPausedRef.current = false; }}
+          onTouchStart={() => { aroundPausedRef.current = true; }}
+          onTouchEnd={() => {
+            setTimeout(() => { aroundPausedRef.current = false; }, 1500);
+          }}
+          className="flex gap-3 overflow-x-auto no-scrollbar pr-5 -mr-5 pb-1"
+        >
+          {[...LOCAL_GUIDE, ...LOCAL_GUIDE].map((guide: LocalGuideItem, idx: number) => (
             <div
-              key={guide.id}
-              className="snap-start shrink-0 w-[224px] h-[272px] rounded-3xl border border-white/[0.08] p-4 flex flex-col justify-between relative overflow-hidden bg-[#252421]"
+              key={`${guide.id}-${idx}`}
+              className="shrink-0 w-[224px] h-[272px] rounded-3xl border border-white/[0.08] p-4 flex flex-col justify-between relative overflow-hidden bg-[#252421]"
             >
               {guide.image && (
                 <img
