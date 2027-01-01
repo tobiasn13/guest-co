@@ -116,11 +116,9 @@ export function App() {
     };
   }, [showWelcome]);
 
-  // Deterministic in-app history stack so phone Back returns to previous page/tab (never straight to splash)
-  const historyStackRef = useRef<{ activeTab: MainTab; selectedCategory: CategoryId | null }[]>([
-    { activeTab: 'home', selectedCategory: null },
-  ]);
-  const isPoppingRef = useRef(false);
+  // Hash-based navigation (#home, #services, #services/<cat>, #orders, #concierge, #info)
+  // Avoids mutating Next.js App Router internal history.state so phone Back never remounts the splash screen
+  const isHashSyncRef = useRef(false);
   const modalStateRef = useRef({ verifyModalOpen, showStaffPanel });
 
   useEffect(() => {
@@ -129,61 +127,57 @@ export function App() {
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    // Keep a guard entry in browser history so pressing Back inside the app never exits unexpectedly
-    window.history.replaceState({ guestCo: true, root: true }, '');
-    window.history.pushState({ guestCo: true, depth: 0 }, '');
 
-    const handlePopState = () => {
+    const validTabs: MainTab[] = ['home', 'concierge', 'services', 'orders', 'info'];
+
+    const parseHash = (hash: string): { tab: MainTab; cat: CategoryId | null } => {
+      const cleaned = hash.replace(/^#\/?/, '').trim();
+      if (!cleaned) return { tab: 'home', cat: null };
+      const [rawTab, rawCat] = cleaned.split('/');
+      const tab = validTabs.includes(rawTab as MainTab) ? (rawTab as MainTab) : 'home';
+      const cat = tab === 'services' && rawCat ? (rawCat as CategoryId) : null;
+      return { tab, cat };
+    };
+
+    const handleHashChange = () => {
       const { verifyModalOpen: modalOpen, showStaffPanel: staffOpen } = modalStateRef.current;
 
-      // Priority 1: close open modals/panels first
       if (modalOpen) {
         setVerifyModalOpen(false);
         setPendingAction(null);
-        window.history.pushState({ guestCo: true, depth: historyStackRef.current.length }, '');
-        return;
-      }
-
-      if (staffOpen) {
+      } else if (staffOpen) {
         setShowStaffPanel(false);
-        window.history.pushState({ guestCo: true, depth: historyStackRef.current.length }, '');
-        return;
       }
 
-      // Priority 2: pop previous visited page/tab from explicit stack (stay off welcome splash)
-      const stack = historyStackRef.current;
-      if (stack.length > 1) {
-        stack.pop();
-        const prev = stack[stack.length - 1];
-        isPoppingRef.current = true;
-        setActiveTab(prev.activeTab);
-        setSelectedCategory(prev.selectedCategory);
-        setShowWelcome(false);
-        return;
-      }
-
-      // Already at root Home — keep user inside the app (never kick straight to splash or close app)
+      const { tab, cat } = parseHash(window.location.hash);
+      isHashSyncRef.current = true;
+      setActiveTab(tab);
+      setSelectedCategory(cat);
       setShowWelcome(false);
-      window.history.pushState({ guestCo: true, depth: 0 }, '');
     };
 
-    window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    if (isPoppingRef.current) {
-      isPoppingRef.current = false;
+    if (isHashSyncRef.current) {
+      isHashSyncRef.current = false;
       return;
     }
-    const stack = historyStackRef.current;
-    const top = stack[stack.length - 1];
-    if (top && top.activeTab === activeTab && top.selectedCategory === selectedCategory) {
+    const targetHash =
+      activeTab === 'services' && selectedCategory
+        ? `#services/${selectedCategory}`
+        : `#${activeTab}`;
+
+    // Skip pushing #home on very first mount when there is no hash yet
+    if (!window.location.hash && activeTab === 'home' && !selectedCategory) {
       return;
     }
-    stack.push({ activeTab, selectedCategory });
-    window.history.pushState({ guestCo: true, depth: stack.length - 1 }, '');
+    if (window.location.hash !== targetHash) {
+      window.location.hash = targetHash;
+    }
   }, [activeTab, selectedCategory]);
 
   const requireVerified = (action: () => void) => {
